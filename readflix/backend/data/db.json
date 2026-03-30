@@ -1,0 +1,36 @@
+{
+  "users": [
+    {
+      "id": "1772925715390",
+      "name": "123",
+      "email": "123@gmail.com",
+      "password": "$2a$10$jLAaD11ANwgsg3Wcq3SmPuX9KoncLQdNec4BSrElorTAA1ZrS0bKu",
+      "createdAt": "2026-03-07T23:21:55.390Z"
+    }
+  ],
+  "notes": [],
+  "progress": [],
+  "stats": [],
+  "library": [],
+  "reminders": [],
+  "uploads": [
+    {
+      "id": "1772926495850",
+      "userId": "1772925715390",
+      "filename": "1772926495846-plath-bell-jar.epub",
+      "originalname": "plath-bell-jar.epub",
+      "mimetype": "application/epub+zip",
+      "path": "/uploads/1772926495846-plath-bell-jar.epub",
+      "createdAt": "2026-03-07T23:34:55.850Z"
+    },
+    {
+      "id": "1772927007848",
+      "userId": "1772925715390",
+      "filename": "1772927007845-demo.epub",
+      "originalname": "demo.epub",
+      "mimetype": "application/epub+zip",
+      "path": "/uploads/1772927007845-demo.epub",
+      "createdAt": "2026-03-07T23:43:27.848Z"
+    }
+  ]
+}
