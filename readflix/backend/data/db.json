@@ -6,6 +6,13 @@
       "email": "123@gmail.com",
       "password": "$2a$10$jLAaD11ANwgsg3Wcq3SmPuX9KoncLQdNec4BSrElorTAA1ZrS0bKu",
       "createdAt": "2026-03-07T23:21:55.390Z"
+    },
+    {
+      "id": "1775214544577",
+      "name": "loxx",
+      "email": "yuliia.i.pohorelova@ukd.edu.ua",
+      "password": "$2a$10$IT1VaOA9KUP2i.TuHpkkOOeSDxvQyJR3k58OyZoNbNiUs6bPyUUAC",
+      "createdAt": "2026-04-03T11:09:04.577Z"
     }
   ],
   "notes": [],
