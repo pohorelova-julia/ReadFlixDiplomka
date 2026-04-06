@@ -1,3 +1,4 @@
+// services/api.js
 const API_URL = "http://localhost:5000/api";
 
 export async function apiFetch(endpoint, options = {}) {
@@ -23,10 +24,10 @@ export async function apiFetch(endpoint, options = {}) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || "Помилка запиту");
+    const error = new Error(data.message || "Помилка запиту");
+    error.status = response.status;   // ✅ add status property
+    throw error;
   }
 
   return data;
 }
-
-export default API_URL;

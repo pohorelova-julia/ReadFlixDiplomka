@@ -16,13 +16,23 @@ function writeDB(data) {
 
 router.get("/", auth, (req, res) => {
   const db = readDB();
-
   const books = db.library?.filter((b) => b.userId === req.user.id) || [];
   res.json(books);
 });
 
+router.get("/:id", auth, (req, res) => {
+  const db = readDB();
+  const book = db.library?.find(
+      (item) => item.id === req.params.id && item.userId === req.user.id
+  );
+  if (!book) {
+    return res.status(404).json({ message: "Книгу не знайдено" });
+  }
+  res.json(book);
+});
+
 router.post("/", auth, (req, res) => {
-  const { title, author, pages, type, cover } = req.body;
+  const { title, author, pages, type, cover, googleBooksId } = req.body;
 
   if (!title || !author) {
     return res.status(400).json({ message: "Назва та автор обов'язкові" });
@@ -39,6 +49,7 @@ router.post("/", auth, (req, res) => {
     type: type || "paper",
     progress: 0,
     cover: cover || "",
+    googleBooksId: googleBooksId || null,
     createdAt: new Date().toISOString()
   };
 
@@ -49,21 +60,33 @@ router.post("/", auth, (req, res) => {
   res.json(book);
 });
 
+// ✅ ВИПРАВЛЕНО: додано можливість оновлювати cover та pages
 router.patch("/:id", auth, (req, res) => {
-  const { progress } = req.body;
+  const { progress, googleBooksId, cover, pages } = req.body;
   const db = readDB();
 
   const book = db.library.find(
-    (item) => item.id === req.params.id && item.userId === req.user.id
+      (item) => item.id === req.params.id && item.userId === req.user.id
   );
 
   if (!book) {
     return res.status(404).json({ message: "Книгу не знайдено" });
   }
 
-  book.progress = Math.max(0, Math.min(100, Number(progress) || 0));
-  writeDB(db);
+  if (progress !== undefined) {
+    book.progress = Math.max(0, Math.min(100, Number(progress) || 0));
+  }
+  if (googleBooksId !== undefined) {
+    book.googleBooksId = googleBooksId;
+  }
+  if (cover !== undefined) {
+    book.cover = cover;
+  }
+  if (pages !== undefined) {
+    book.pages = Number(pages) || 0;
+  }
 
+  writeDB(db);
   res.json(book);
 });
 
@@ -71,7 +94,7 @@ router.delete("/:id", auth, (req, res) => {
   const db = readDB();
 
   db.library = (db.library || []).filter(
-    (item) => !(item.id === req.params.id && item.userId === req.user.id)
+      (item) => !(item.id === req.params.id && item.userId === req.user.id)
   );
 
   writeDB(db);
