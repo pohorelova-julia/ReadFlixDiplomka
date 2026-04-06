@@ -22,10 +22,53 @@
       "createdAt": "2026-04-06T10:47:10.573Z"
     }
   ],
-  "notes": [],
-  "progress": [],
+  "notes": [
+    {
+      "id": "1775474309394",
+      "userId": "1775472430573",
+      "bookId": "ai1WDwAAQBAJ",
+      "text": "яіавіафловіп",
+      "location": "0%",
+      "selectedText": "",
+      "createdAt": "2026-04-06T11:18:29.394Z"
+    }
+  ],
+  "progress": [
+    {
+      "id": "1775474212120",
+      "userId": "1775472430573",
+      "bookId": "lN_QDQAAQBAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-06T11:16:54.392Z"
+    },
+    {
+      "id": "1775474296224",
+      "userId": "1775472430573",
+      "bookId": "ai1WDwAAQBAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-06T11:18:20.735Z"
+    }
+  ],
   "stats": [],
-  "library": [],
+  "library": [
+    {
+      "id": "1775474296138",
+      "userId": "1775472430573",
+      "title": "Literature Now",
+      "author": "Sascha Bru",
+      "pages": 320,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=ai1WDwAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE70aYWhwrHJsPRdxG-yxUYZuqVwtbOwWY8BAhk8v0yEKaDwhfGo1Ydld94kcLYGCy447Kw1RH-27ZCwuusjuBdIrLSFucgrkfa1wCJcWtYW6PHD8etxSlfWANYNrU8Jz5lnhFLoT&source=gbs_api",
+      "createdAt": "2026-04-06T11:18:16.138Z"
+    }
+  ],
   "reminders": [],
   "uploads": [
     {
