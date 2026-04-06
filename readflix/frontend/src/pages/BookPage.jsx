@@ -22,8 +22,8 @@ function BookPage() {
         authors: item.volumeInfo?.authors || ["Невідомий автор"],
         description: item.volumeInfo?.description || "Опис відсутній",
         image:
-          item.volumeInfo?.imageLinks?.thumbnail ||
-          "https://via.placeholder.com/128x190?text=No+Cover",
+            item.volumeInfo?.imageLinks?.thumbnail ||
+            "https://via.placeholder.com/128x190?text=No+Cover",
         publishedDate: item.volumeInfo?.publishedDate || "",
         categories: item.volumeInfo?.categories || [],
         pageCount: item.volumeInfo?.pageCount || 0,
@@ -46,7 +46,8 @@ function BookPage() {
           author: book.authors?.[0] || "Unknown",
           pages: book.pageCount || 0,
           cover: book.image,
-          type: "online"
+          type: "online",
+          googleBooksId: book.id   // <-- send the Google Books ID
         })
       });
     } catch (err) {
@@ -61,46 +62,46 @@ function BookPage() {
   }
 
   return (
-    <div className="book-page">
-      <div className="book-page-content">
-        <img src={book.image} alt={book.title} className="book-page-cover" />
+      <div className="book-page">
+        <div className="book-page-content">
+          <img src={book.image} alt={book.title} className="book-page-cover" />
 
-        <div className="book-page-info">
-          <p className="hero-label">КНИГА</p>
-          <h1>{book.title}</h1>
+          <div className="book-page-info">
+            <p className="hero-label">КНИГА</p>
+            <h1>{book.title}</h1>
 
-          <p className="book-authors">{book.authors?.join(", ")}</p>
+            <p className="book-authors">{book.authors?.join(", ")}</p>
 
-          <div className="book-tags">
-            <span>{book.publishedDate || "—"}</span>
-            <span>{book.pageCount || 0} стор.</span>
-            <span>{book.language?.toUpperCase() || "—"}</span>
-          </div>
+            <div className="book-tags">
+              <span>{book.publishedDate || "—"}</span>
+              <span>{book.pageCount || 0} стор.</span>
+              <span>{book.language?.toUpperCase() || "—"}</span>
+            </div>
 
-          <div
-            className="book-description"
-            dangerouslySetInnerHTML={{ __html: book.description }}
-          />
+            <div
+                className="book-description"
+                dangerouslySetInnerHTML={{ __html: book.description }}
+            />
 
-          <div className="hero-actions">
-            <button className="btn btn-primary" onClick={startReading}>
-              Читати
-            </button>
+            <div className="hero-actions">
+              <button className="btn btn-primary" onClick={startReading}>
+                Читати
+              </button>
 
-            {book.previewLink && (
-              <a
-                className="btn btn-secondary"
-                href={book.previewLink}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Preview
-              </a>
-            )}
+              {book.previewLink && (
+                  <a
+                      className="btn btn-secondary"
+                      href={book.previewLink}
+                      target="_blank"
+                      rel="noreferrer"
+                  >
+                    Preview
+                  </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
   );
 }
 

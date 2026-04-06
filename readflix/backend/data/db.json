@@ -42,7 +42,7 @@
       "currentPage": 0,
       "minutesRead": 10,
       "format": "epub",
-      "updatedAt": "2026-04-06T11:16:54.392Z"
+      "updatedAt": "2026-04-06T13:11:18.657Z"
     },
     {
       "id": "1775474296224",
@@ -52,21 +52,191 @@
       "currentPage": 0,
       "minutesRead": 10,
       "format": "epub",
-      "updatedAt": "2026-04-06T11:18:20.735Z"
+      "updatedAt": "2026-04-06T13:10:49.009Z"
+    },
+    {
+      "id": "1775480795501",
+      "userId": "1775472430573",
+      "bookId": "wWsHEAAAQBAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-06T13:06:35.502Z"
+    },
+    {
+      "id": "1775480817366",
+      "userId": "1775472430573",
+      "bookId": "NITNAiHUPUoC",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-06T13:06:57.367Z"
+    },
+    {
+      "id": "1775480864429",
+      "userId": "1775472430573",
+      "bookId": "r7tlEQAAQBAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-06T13:11:01.444Z"
+    },
+    {
+      "id": "1775480904115",
+      "userId": "1775472430573",
+      "bookId": "37FYAAAAMAAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-06T13:08:24.121Z"
+    },
+    {
+      "id": "1775480926079",
+      "userId": "1775472430573",
+      "bookId": "NJgGN-iWdBUC",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-06T13:08:46.080Z"
+    },
+    {
+      "id": "1775481008071",
+      "userId": "1775472430573",
+      "bookId": "a7tlEQAAQBAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-06T13:11:51.516Z"
     }
   ],
   "stats": [],
   "library": [
     {
-      "id": "1775474296138",
+      "id": "1775480795419",
+      "userId": "1775472430573",
+      "title": "Exploring NORDIC COOL in Literary History",
+      "author": "Gunilla Hermansson",
+      "pages": 342,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=wWsHEAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE712tmJVjw3MEGsB0wGjLcptxd2PUb2FI4WgmhXscEYSPRKctE7dIY27PWxy-9ILBnq9Pis3PucwNA79szXn5FdGBTJQSOe_s5Uym5rt4IASYzisGSJsnKp9KNAswtdiQrXGKykt&source=gbs_api",
+      "createdAt": "2026-04-06T13:06:35.419Z"
+    },
+    {
+      "id": "1775480817289",
+      "userId": "1775472430573",
+      "title": "Year's Best Fantasy 2",
+      "author": "David G. Hartwell",
+      "pages": 512,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/content?id=NITNAiHUPUoC&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE70EYIOutDghNkB2EyLNeCaKhvmCyOwzu6TV5rZlQGrw_idbgA6jOEtBnkJiMrfwcMfND1TcmUNAjdUbXNfNRZ4v7U9kgsrrbznsAHZKmHn4_8nl3mnnyzmB-5hTkSRL1P1SUuTS&source=gbs_api",
+      "createdAt": "2026-04-06T13:06:57.289Z"
+    },
+    {
+      "id": "1775480864354",
+      "userId": "1775472430573",
+      "title": "Global Science Fiction",
+      "author": "Gary Westfahl",
+      "pages": 270,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=r7tlEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE71JvLyKJLbJxWEDq0kY9efJNFENf5GLR1HpBkENO1Aiy8kg0s0acP4VgZCzY-dFY1BITgmoAbHgglIYSZ4zycnLSqCmz0i5am3HUXrsF-yqaQQA83Vjl_eTSU_P288xxYE0UCvP&source=gbs_api",
+      "createdAt": "2026-04-06T13:07:44.354Z"
+    },
+    {
+      "id": "1775480925999",
+      "userId": "1775472430573",
+      "title": "Manga For Dummies",
+      "author": "Kensuke Okabayashi",
+      "pages": 432,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/content?id=NJgGN-iWdBUC&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE72968mF1CUA6NfyBx8S-47i--K63gPQSZbrPNoxgYR9vbvrrR_lIBXKyMu86w1DNgU8vz0AmGPe9pN42ZJvAPfCFZhC00N8lBFm_ber2BU-lgWDji2e9ICi0oG8r-Tl_morujQQ&source=gbs_api",
+      "createdAt": "2026-04-06T13:08:45.999Z"
+    },
+    {
+      "id": "1775481007995",
+      "userId": "1775472430573",
+      "title": "Global Science Fiction",
+      "author": "Gary Westfahl",
+      "pages": 270,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=a7tlEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE72GqqheiZ1C6VVHicdMUETveDS6fQtTOW1IhCbZRh2rqNUatLgr8jU8G-tabsed2pb3SaM9dOVJQjpoEqAYhrx3efE3ccJsYxGuOnsUpjrby1BLP0Ek6KN3MPS_8zNuXaG7kob9&source=gbs_api",
+      "createdAt": "2026-04-06T13:10:07.995Z"
+    },
+    {
+      "id": "1775481020469",
+      "userId": "1775472430573",
+      "title": "Global Science Fiction",
+      "author": "Gary Westfahl",
+      "pages": 270,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=a7tlEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE70trjX1oKegA3gC8gx6zxjqhr7v7Ycj06cEzlROUKmg3U4rwCb-xIET8IIdtv_fAEny80GK8QG4pExi-XGrbv8LC2W6T8GPt8UEW3Cj4bPGN1Cun-i3i7Aa54IENAq1mGz4C9r0&source=gbs_api",
+      "createdAt": "2026-04-06T13:10:20.469Z"
+    },
+    {
+      "id": "1775481030765",
+      "userId": "1775472430573",
+      "title": "Global Science Fiction",
+      "author": "Gary Westfahl",
+      "pages": 270,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=r7tlEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE71kMpnpcFgj7nyMOMTN3niiMf3Ox0QDAA_CcbW5q68quW4Ma3Tjh9-s5grQy8jPWo552AiJRUc8q0yGTqah3V-ySRBwjwT5vUGTjiJ8Ed9kFzmX6KDJphWTgeFw8ZrKTjmuhRvN&source=gbs_api",
+      "createdAt": "2026-04-06T13:10:30.765Z"
+    },
+    {
+      "id": "1775481042701",
       "userId": "1775472430573",
       "title": "Literature Now",
       "author": "Sascha Bru",
       "pages": 320,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=ai1WDwAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE70aYWhwrHJsPRdxG-yxUYZuqVwtbOwWY8BAhk8v0yEKaDwhfGo1Ydld94kcLYGCy447Kw1RH-27ZCwuusjuBdIrLSFucgrkfa1wCJcWtYW6PHD8etxSlfWANYNrU8Jz5lnhFLoT&source=gbs_api",
-      "createdAt": "2026-04-06T11:18:16.138Z"
+      "cover": "http://books.google.com/books/publisher/content?id=ai1WDwAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73SqzXEMXPusrkcCFh6A71KozpEVrczseD3HUDnaCjkCCkV9WsA8QZlMOELSfjqNT_9MpJUBWX3-D57jCshtv4p6xpz6pnf-0Mrku3aZjMPEipwK9Ibjx5oMZuxymGFLSTnDgUE&source=gbs_api",
+      "createdAt": "2026-04-06T13:10:42.701Z"
+    },
+    {
+      "id": "1775481059511",
+      "userId": "1775472430573",
+      "title": "Global Science Fiction",
+      "author": "Gary Westfahl",
+      "pages": 270,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=r7tlEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE71pIIBQXHME1TeZs5hVt-bSlB8jbyDCOkQb_Tou-ucKG4CCDsYJHsOqVGsyRaEDafRngwbr8gbZUnPDmmpQRqWc14Ke_GeXrBlUK5My1G_jgL3DljvUaoq4PzLkrQTUZn46EMGU&source=gbs_api",
+      "createdAt": "2026-04-06T13:10:59.511Z"
+    },
+    {
+      "id": "1775481072094",
+      "userId": "1775472430573",
+      "title": "Bestsellers",
+      "author": "Ivan King",
+      "pages": 41,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=lN_QDQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73m5PAwgYNddqB6M-BOVJN4aw3qM3duOqUpOma8Je0dOfWqrRrGgUGHCaNkOSxRHzRW_FSRSsB297aWSJT1IKRNotrGfaz11EZ6ckUsl4-FfG9nnQOeqUyg__-wg0DIDRAFkDGR&source=gbs_api",
+      "createdAt": "2026-04-06T13:11:12.094Z"
+    },
+    {
+      "id": "1775481111446",
+      "userId": "1775472430573",
+      "title": "Global Science Fiction",
+      "author": "Gary Westfahl",
+      "pages": 270,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=a7tlEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE71zaAvlOUvMgEkypDhckDNnKN0nAgIwpN2Qt1wnWf0Dh3xKSrcn7fraD5uc1FKeBk5tv92Bh0LzY0TR4LhtQya3_l2UZrh8UvGWZx4AjV-B8hdH9vcrDB9707o9QPvCVA6kumhe&source=gbs_api",
+      "createdAt": "2026-04-06T13:11:51.446Z"
     }
   ],
   "reminders": [],

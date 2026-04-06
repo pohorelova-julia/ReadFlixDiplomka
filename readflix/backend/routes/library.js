@@ -22,7 +22,7 @@ router.get("/", auth, (req, res) => {
 });
 
 router.post("/", auth, (req, res) => {
-  const { title, author, pages, type, cover } = req.body;
+  const { title, author, pages, type, cover, googleBooksId } = req.body;
 
   if (!title || !author) {
     return res.status(400).json({ message: "Назва та автор обов'язкові" });
@@ -39,6 +39,7 @@ router.post("/", auth, (req, res) => {
     type: type || "paper",
     progress: 0,
     cover: cover || "",
+    googleBooksId: googleBooksId || null,   // <-- store Google Books ID
     createdAt: new Date().toISOString()
   };
 
@@ -54,7 +55,7 @@ router.patch("/:id", auth, (req, res) => {
   const db = readDB();
 
   const book = db.library.find(
-    (item) => item.id === req.params.id && item.userId === req.user.id
+      (item) => item.id === req.params.id && item.userId === req.user.id
   );
 
   if (!book) {
@@ -71,7 +72,7 @@ router.delete("/:id", auth, (req, res) => {
   const db = readDB();
 
   db.library = (db.library || []).filter(
-    (item) => !(item.id === req.params.id && item.userId === req.user.id)
+      (item) => !(item.id === req.params.id && item.userId === req.user.id)
   );
 
   writeDB(db);
