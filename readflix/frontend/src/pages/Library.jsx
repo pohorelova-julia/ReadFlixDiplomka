@@ -26,7 +26,20 @@ function Library() {
   async function loadBooks() {
     try {
       const data = await apiFetch("/library");
-      setBooks(data);
+      // Для кожної книги завантажуємо прогрес
+      const booksWithProgress = await Promise.all(
+          data.map(async (book) => {
+            const bookId = book.googleBooksId || book.id;
+            try {
+              const progress = await apiFetch(`/progress/${bookId}`);
+              return { ...book, pagesRead: progress.pagesRead || 0, totalMinutes: progress.totalMinutes || 0 };
+            } catch (err) {
+              console.error(`Помилка завантаження прогресу для ${book.title}`, err);
+              return { ...book, pagesRead: 0, totalMinutes: 0 };
+            }
+          })
+      );
+      setBooks(booksWithProgress);
     } catch (err) {
       console.error(err);
       if (err.status === 401) {
@@ -36,23 +49,50 @@ function Library() {
     }
   }
 
-  async function updateProgress(id, value) {
+  async function updateProgress(book, deltaPercent) {
+    const totalPages = book.pages || 0;
+    if (totalPages === 0) {
+      alert("Для цієї книги не вказано кількість сторінок, не можна обчислити відсоток");
+      return;
+    }
+    const currentPages = book.pagesRead || 0;
+    const deltaPages = Math.round((deltaPercent / 100) * totalPages);
+    let newPages = currentPages + deltaPages;
+    if (newPages < 0) newPages = 0;
+    if (newPages > totalPages) newPages = totalPages;
+
+    // Оптимістичне оновлення
+    setBooks((prevBooks) =>
+        prevBooks.map((b) =>
+            b.id === book.id ? { ...b, pagesRead: newPages } : b
+        )
+    );
+
+    const bookId = book.googleBooksId || book.id;
     try {
-      await apiFetch("/library/" + id, {
-        method: "PATCH",
-        body: JSON.stringify({ progress: value }),
+      await apiFetch("/progress", {
+        method: "POST",
+        body: JSON.stringify({
+          bookId,
+          pagesRead: newPages,
+          totalMinutes: book.totalMinutes || 0,
+        }),
       });
-      loadBooks();
     } catch (err) {
-      console.error(err);
+      console.error("Помилка збереження прогресу", err);
+      alert("Не вдалося зберегти прогрес");
+      // Відкат
+      setBooks((prevBooks) =>
+          prevBooks.map((b) =>
+              b.id === book.id ? { ...b, pagesRead: currentPages } : b
+          )
+      );
     }
   }
 
   async function deleteBook(id) {
     try {
-      await apiFetch("/library/" + id, {
-        method: "DELETE",
-      });
+      await apiFetch("/library/" + id, { method: "DELETE" });
       loadBooks();
     } catch (err) {
       console.error(err);
@@ -74,21 +114,27 @@ function Library() {
         const data = await res.json();
         const previewLink = data.volumeInfo?.previewLink;
         if (previewLink) {
-          window.open(previewLink, '_blank');
+          window.open(previewLink, "_blank");
         } else {
-          alert('Для цієї книги немає попереднього перегляду в Google Books');
+          alert("Для цієї книги немає попереднього перегляду в Google Books");
         }
       } catch (err) {
         console.error(err);
-        alert('Не вдалося отримати посилання для читання');
+        alert("Не вдалося отримати посилання для читання");
       }
-    } else if (book.filePath && book.type === 'pdf') {
-      window.open(`http://localhost:5000${book.filePath}`, '_blank');
+    } else if (book.filePath && book.type === "pdf") {
+      window.open(`http://localhost:5000${book.filePath}`, "_blank");
     } else if (book.filePath) {
-      alert('Читання цього формату поки не підтримується. Використовуйте PDF.');
+      alert("Читання цього формату поки не підтримується. Використовуйте PDF.");
     } else {
-      alert('Немає способу прочитати цю книгу');
+      alert("Немає способу прочитати цю книгу");
     }
+  }
+
+  function getPercent(book) {
+    if (!book.pages || book.pages === 0) return 0;
+    const read = book.pagesRead || 0;
+    return Math.min(100, Math.round((read / book.pages) * 100));
   }
 
   if (loadingAuth) {
@@ -119,42 +165,44 @@ function Library() {
             </p>
         ) : (
             <div className="library-grid">
-              {books.map((b) => (
-                  <div key={b.id} className="library-card">
-                    {/* Обкладинка: якщо є cover – показуємо, інакше плейсхолдер */}
-                    {b.cover ? (
-                        <div onClick={() => b.googleBooksId && handleBookClick(b)} style={{ cursor: b.googleBooksId ? "pointer" : "default" }}>
-                          <img src={b.cover} className="library-cover" alt={b.title} />
-                        </div>
-                    ) : (
-                        <div className="library-cover-placeholder">
-                          <span>📖</span>
-                        </div>
-                    )}
+              {books.map((b) => {
+                const percent = getPercent(b);
+                return (
+                    <div key={b.id} className="library-card">
+                      {b.cover ? (
+                          <div onClick={() => b.googleBooksId && handleBookClick(b)} style={{ cursor: b.googleBooksId ? "pointer" : "default" }}>
+                            <img src={b.cover} className="library-cover" alt={b.title} />
+                          </div>
+                      ) : (
+                          <div className="library-cover-placeholder">
+                            <span>📖</span>
+                          </div>
+                      )}
 
-                    {/* Назва: клікабельна тільки для Google Books */}
-                    {b.googleBooksId ? (
-                        <h3 onClick={() => handleBookClick(b)} style={{ cursor: "pointer", color: "#007bff", textDecoration: "underline" }}>
-                          {b.title}
-                        </h3>
-                    ) : (
-                        <h3>{b.title}</h3>
-                    )}
-                    <p>{b.author}</p>
-                    <p>{b.pages} стор.</p>
+                      {b.googleBooksId ? (
+                          <h3 onClick={() => handleBookClick(b)} style={{ cursor: "pointer", color: "#007bff", textDecoration: "underline" }}>
+                            {b.title}
+                          </h3>
+                      ) : (
+                          <h3>{b.title}</h3>
+                      )}
+                      <p>{b.author}</p>
+                      <p>{b.pages} стор.</p>
 
-                    <div className="progress">
-                      <div className="progress-bar" style={{ width: (b.progress || 0) + "%" }} />
+                      <div className="progress">
+                        <div className="progress-bar" style={{ width: `${percent}%` }} />
+                      </div>
+                      <p className="progress-percent">{percent}% прочитано</p>
+
+                      <div className="library-controls">
+                        <button className="btn btn-outline small" onClick={() => updateProgress(b, 10)}>+10%</button>
+                        <button className="btn btn-outline small" onClick={() => updateProgress(b, -10)}>-10%</button>
+                        <button className="btn btn-danger small" onClick={() => deleteBook(b.id)}>Видалити</button>
+                        <button className="btn btn-primary small" onClick={() => handleReadBook(b)}>Читати</button>
+                      </div>
                     </div>
-
-                    <div className="library-controls">
-                      <button className="btn btn-outline small" onClick={() => updateProgress(b.id, Math.min((b.progress || 0) + 10, 100))}>+10%</button>
-                      <button className="btn btn-outline small" onClick={() => updateProgress(b.id, Math.max((b.progress || 0) - 10, 0))}>-10%</button>
-                      <button className="btn btn-danger small" onClick={() => deleteBook(b.id)}>Видалити</button>
-                      <button className="btn btn-primary small" onClick={() => handleReadBook(b)}>Читати</button>
-                    </div>
-                  </div>
-              ))}
+                );
+              })}
             </div>
         )}
 

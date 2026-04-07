@@ -14,51 +14,57 @@ function writeDb(data) {
   fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
 }
 
+// Отримати прогрес для конкретної книги
 router.get("/:bookId", authMiddleware, (req, res) => {
   const db = readDb();
   const progress = db.progress.find(
-    (p) => p.userId === req.user.id && p.bookId === req.params.bookId
+      (p) => p.userId === req.user.id && p.bookId === req.params.bookId
   );
 
-  res.json(
-    progress || {
-      bookId: req.params.bookId,
-      progressPercent: 0,
-      currentPage: 0,
-      minutesRead: 0,
-      format: "epub"
-    }
-  );
+  // Якщо прогресу немає, повертаємо дефолтний
+  const result = progress || {
+    bookId: req.params.bookId,
+    pagesRead: 0,
+    totalMinutes: 0,
+    updatedAt: null
+  };
+  res.json(result);
 });
 
+// Зберегти / оновити прогрес
 router.post("/", authMiddleware, (req, res) => {
-  const { bookId, progressPercent, currentPage, minutesRead, format } = req.body;
+  const { bookId, pagesRead, totalMinutes } = req.body;
 
   if (!bookId) {
     return res.status(400).json({ message: "bookId обов'язковий" });
   }
+  if (pagesRead === undefined || totalMinutes === undefined) {
+    return res.status(400).json({ message: "pagesRead та totalMinutes обов'язкові" });
+  }
 
   const db = readDb();
-  const existing = db.progress.find(
-    (p) => p.userId === req.user.id && p.bookId === bookId
+  if (!db.progress) db.progress = [];
+
+  const existingIndex = db.progress.findIndex(
+      (p) => p.userId === req.user.id && p.bookId === bookId
   );
 
-  if (existing) {
-    existing.progressPercent = progressPercent ?? existing.progressPercent;
-    existing.currentPage = currentPage ?? existing.currentPage;
-    existing.minutesRead = minutesRead ?? existing.minutesRead;
-    existing.format = format ?? existing.format ?? "epub";
-    existing.updatedAt = new Date().toISOString();
+  const now = new Date().toISOString();
+
+  if (existingIndex !== -1) {
+    // Оновлюємо існуючий запис
+    db.progress[existingIndex].pagesRead = Math.max(0, pagesRead);
+    db.progress[existingIndex].totalMinutes = Math.max(0, totalMinutes);
+    db.progress[existingIndex].updatedAt = now;
   } else {
+    // Створюємо новий
     db.progress.push({
       id: Date.now().toString(),
       userId: req.user.id,
       bookId,
-      progressPercent: progressPercent || 0,
-      currentPage: currentPage || 0,
-      minutesRead: minutesRead || 0,
-      format: format || "epub",
-      updatedAt: new Date().toISOString()
+      pagesRead: Math.max(0, pagesRead),
+      totalMinutes: Math.max(0, totalMinutes),
+      updatedAt: now
     });
   }
 

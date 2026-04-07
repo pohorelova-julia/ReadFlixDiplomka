@@ -203,6 +203,14 @@
       "minutesRead": 10,
       "format": "epub",
       "updatedAt": "2026-04-07T13:11:37.057Z"
+    },
+    {
+      "id": "1775574615208",
+      "userId": "1775214544577",
+      "bookId": "vTo6EAAAQBAJ",
+      "pagesRead": 100,
+      "totalMinutes": 61,
+      "updatedAt": "2026-04-07T15:15:33.689Z"
     }
   ],
   "stats": [],
@@ -375,30 +383,6 @@
       "cover": "http://books.google.com/books/content?id=XKOzEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
       "googleBooksId": "XKOzEQAAQBAJ",
       "createdAt": "2026-04-07T12:46:30.853Z"
-    },
-    {
-      "id": "1775566001754",
-      "userId": "1775214544577",
-      "title": "Ізмарагд княгині Несвіцької",
-      "author": " Олександр Ірванець",
-      "pages": 119,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=vw0LEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-      "googleBooksId": "vw0LEQAAQBAJ",
-      "createdAt": "2026-04-07T12:46:41.754Z"
-    },
-    {
-      "id": "1775566028885",
-      "userId": "1775214544577",
-      "title": "Всі мої ключі і Ґайя. Книга перша",
-      "author": "Матолінець Наталія",
-      "pages": 418,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=Yl-0EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-      "googleBooksId": "Yl-0EAAAQBAJ",
-      "createdAt": "2026-04-07T12:47:08.885Z"
     },
     {
       "id": "1775567019232",
