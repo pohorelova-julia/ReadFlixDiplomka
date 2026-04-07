@@ -13,8 +13,8 @@ function Library() {
   const [selectedBook, setSelectedBook] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loadingAuth, setLoadingAuth] = useState(true);
+  const [filterStatus, setFilterStatus] = useState("all"); // all, in_progress, completed, planned
 
-  // Функція форматування часу (години + хвилини)
   function formatTime(minutes) {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
@@ -96,8 +96,6 @@ function Library() {
       }
     } else if (book.filePath && book.type === "pdf") {
       window.open(`http://localhost:5000${book.filePath}`, "_blank");
-    } else if (book.filePath) {
-      alert("Читання цього формату поки не підтримується. Використовуйте PDF.");
     } else {
       alert("Немає способу прочитати цю книгу");
     }
@@ -113,6 +111,29 @@ function Library() {
     setSelectedBook(book);
     setShowProgressModal(true);
   };
+
+  // Оновлення статусу книги
+  async function updateBookStatus(bookId, newStatus) {
+    try {
+      await apiFetch(`/library/${bookId}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: newStatus }),
+      });
+      // Оновлюємо локальний стан
+      setBooks(prevBooks =>
+          prevBooks.map(b => (b.id === bookId ? { ...b, status: newStatus } : b))
+      );
+    } catch (err) {
+      console.error("Помилка оновлення статусу", err);
+      alert("Не вдалося змінити статус");
+    }
+  }
+
+  // Фільтрація книг
+  const filteredBooks = books.filter(book => {
+    if (filterStatus === "all") return true;
+    return book.status === filterStatus;
+  });
 
   if (loadingAuth) return <div className="page">Завантаження...</div>;
 
@@ -134,20 +155,28 @@ function Library() {
         <h1>Моя Бібліотека</h1>
         <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>Додати книгу</button>
 
-        {books.length === 0 ? (
+        {/* Кнопки фільтрації */}
+        <div className="library-filters" style={{ margin: "20px 0", display: "flex", gap: "10px" }}>
+          <button className={`btn ${filterStatus === 'all' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('all')}>Всі</button>
+          <button className={`btn ${filterStatus === 'in_progress' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('in_progress')}>В процесі</button>
+          <button className={`btn ${filterStatus === 'completed' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('completed')}>Прочитано</button>
+          <button className={`btn ${filterStatus === 'planned' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('planned')}>В планах</button>
+        </div>
+
+        {filteredBooks.length === 0 ? (
             <p style={{ textAlign: "center", marginTop: "2rem" }}>
-              У вашій бібліотеці ще немає книг. Додайте їх через кнопку вище або з головної сторінки.
+              {filterStatus === "all" ? "У вашій бібліотеці ще немає книг." : "Немає книг у цій категорії."}
             </p>
         ) : (
             <div className="library-grid">
-              {books.map((b) => {
+              {filteredBooks.map((b) => {
                 const percent = getPercent(b);
                 const timeSpent = formatTime(b.totalMinutes || 0);
                 return (
                     <div key={b.id} className="library-card">
                       {b.cover ? (
                           <div onClick={() => b.googleBooksId && handleBookClick(b)} style={{ cursor: b.googleBooksId ? "pointer" : "default" }}>
-                            <img src={b.cover} className="library-cover" alt={b.title} />
+                            <img src={b.cover} className="library-cover" alt={b.title} referrerPolicy="no-referrer" />
                           </div>
                       ) : (
                           <div className="library-cover-placeholder"><span>📖</span></div>
@@ -162,10 +191,18 @@ function Library() {
                       )}
                       <p>{b.author}</p>
 
-                      {/* Прогрес сторінок */}
-                      <p>{b.pagesRead} / {b.pages} стор.</p>
+                      {/* Випадаючий список для статусу */}
+                      <select
+                          value={b.status || "in_progress"}
+                          onChange={(e) => updateBookStatus(b.id, e.target.value)}
+                          style={{ marginBottom: "10px", width: "100%", padding: "5px", borderRadius: "4px" }}
+                      >
+                        <option value="in_progress">В процесі</option>
+                        <option value="completed">Прочитано</option>
+                        <option value="planned">В планах</option>
+                      </select>
 
-                      {/* Витрачений час */}
+                      <p>{b.pagesRead} / {b.pages} стор.</p>
                       <p>⏱ {timeSpent}</p>
 
                       <div className="progress">

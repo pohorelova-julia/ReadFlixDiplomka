@@ -364,7 +364,8 @@
       "progress": 0,
       "cover": "http://books.google.com/books/content?id=Si6JL8UNhu8C&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73YN3uGxmQIso5n-QY9A4R-OnnmzBoheUiE4ZvgSIyj0SkeRdW0EvinmQeLl3wnS6szZ-yw-vIeQGIeUQLk59pDhLTqZw30BHaGPIIOTxFcx5wfems5bsAhvCE0M0CWmkdJMENC&source=gbs_api",
       "googleBooksId": "Si6JL8UNhu8C",
-      "createdAt": "2026-04-07T12:33:54.904Z"
+      "createdAt": "2026-04-07T12:33:54.904Z",
+      "status": "completed"
     },
     {
       "id": "1775565957750",

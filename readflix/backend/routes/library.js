@@ -14,13 +14,19 @@ function writeDB(data) {
   fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
 }
 
+// Отримати всі книги користувача (з гарантованим полем status)
 router.get("/", auth, (req, res) => {
   const db = readDB();
-
-  const books = db.library?.filter((b) => b.userId === req.user.id) || [];
+  let books = db.library?.filter((b) => b.userId === req.user.id) || [];
+  // Додаємо статус за замовчуванням, якщо відсутній (для старих книг)
+  books = books.map(book => ({
+    ...book,
+    status: book.status || "in_progress"
+  }));
   res.json(books);
 });
 
+// Додати книгу (з полем status за замовчуванням)
 router.post("/", auth, (req, res) => {
   const { title, author, pages, type, cover, googleBooksId } = req.body;
 
@@ -40,7 +46,6 @@ router.post("/", auth, (req, res) => {
   );
 
   if (existing) {
-    // Книга вже є – повертаємо її без створення нової
     return res.status(409).json({ message: "Книга вже в бібліотеці", book: existing });
   }
 
@@ -54,6 +59,7 @@ router.post("/", auth, (req, res) => {
     progress: 0,
     cover: cover || "",
     googleBooksId: googleBooksId || null,
+    status: "in_progress",          // Статус за замовчуванням: "В процесі"
     createdAt: new Date().toISOString()
   };
 
@@ -62,6 +68,7 @@ router.post("/", auth, (req, res) => {
   res.json(book);
 });
 
+// Оновити прогрес (існуючий маршрут)
 router.patch("/:id", auth, (req, res) => {
   const { progress } = req.body;
   const db = readDB();
@@ -80,6 +87,29 @@ router.patch("/:id", auth, (req, res) => {
   res.json(book);
 });
 
+// НОВИЙ МАРШРУТ: оновити статус книги
+router.patch("/:id/status", auth, (req, res) => {
+  const { status } = req.body;
+  const validStatuses = ["in_progress", "completed", "planned"];
+  if (!validStatuses.includes(status)) {
+    return res.status(400).json({ message: "Невірний статус" });
+  }
+
+  const db = readDB();
+  const book = db.library.find(
+      (item) => item.id === req.params.id && item.userId === req.user.id
+  );
+
+  if (!book) {
+    return res.status(404).json({ message: "Книгу не знайдено" });
+  }
+
+  book.status = status;
+  writeDB(db);
+  res.json(book);
+});
+
+// Видалити книгу
 router.delete("/:id", auth, (req, res) => {
   const db = readDB();
 
