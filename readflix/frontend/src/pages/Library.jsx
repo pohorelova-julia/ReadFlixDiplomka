@@ -3,13 +3,25 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import AddBookModal from "../components/AddBookModal";
+import ProgressModal from "../components/ProgressModal";
 
 function Library() {
   const navigate = useNavigate();
   const [books, setBooks] = useState([]);
-  const [showModal, setShowModal] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showProgressModal, setShowProgressModal] = useState(false);
+  const [selectedBook, setSelectedBook] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loadingAuth, setLoadingAuth] = useState(true);
+
+  // Функція форматування часу (години + хвилини)
+  function formatTime(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (hours === 0) return `${mins} хв`;
+    if (mins === 0) return `${hours} год`;
+    return `${hours} год ${mins} хв`;
+  }
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -18,30 +30,25 @@ function Library() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      loadBooks();
-    }
+    if (isAuthenticated) loadBooks();
   }, [isAuthenticated]);
 
   async function loadBooks() {
     try {
       const data = await apiFetch("/library");
-      // Для кожної книги завантажуємо прогрес
       const booksWithProgress = await Promise.all(
           data.map(async (book) => {
             const bookId = book.googleBooksId || book.id;
             try {
               const progress = await apiFetch(`/progress/${bookId}`);
               return { ...book, pagesRead: progress.pagesRead || 0, totalMinutes: progress.totalMinutes || 0 };
-            } catch (err) {
-              console.error(`Помилка завантаження прогресу для ${book.title}`, err);
+            } catch {
               return { ...book, pagesRead: 0, totalMinutes: 0 };
             }
           })
       );
       setBooks(booksWithProgress);
     } catch (err) {
-      console.error(err);
       if (err.status === 401) {
         localStorage.removeItem("token");
         setIsAuthenticated(false);
@@ -49,46 +56,15 @@ function Library() {
     }
   }
 
-  async function updateProgress(book, deltaPercent) {
-    const totalPages = book.pages || 0;
-    if (totalPages === 0) {
-      alert("Для цієї книги не вказано кількість сторінок, не можна обчислити відсоток");
-      return;
-    }
-    const currentPages = book.pagesRead || 0;
-    const deltaPages = Math.round((deltaPercent / 100) * totalPages);
-    let newPages = currentPages + deltaPages;
-    if (newPages < 0) newPages = 0;
-    if (newPages > totalPages) newPages = totalPages;
-
-    // Оптимістичне оновлення
+  const updateBookProgress = (bookId, newPagesRead, newTotalMinutes) => {
     setBooks((prevBooks) =>
         prevBooks.map((b) =>
-            b.id === book.id ? { ...b, pagesRead: newPages } : b
+            b.id === bookId
+                ? { ...b, pagesRead: newPagesRead, totalMinutes: newTotalMinutes }
+                : b
         )
     );
-
-    const bookId = book.googleBooksId || book.id;
-    try {
-      await apiFetch("/progress", {
-        method: "POST",
-        body: JSON.stringify({
-          bookId,
-          pagesRead: newPages,
-          totalMinutes: book.totalMinutes || 0,
-        }),
-      });
-    } catch (err) {
-      console.error("Помилка збереження прогресу", err);
-      alert("Не вдалося зберегти прогрес");
-      // Відкат
-      setBooks((prevBooks) =>
-          prevBooks.map((b) =>
-              b.id === book.id ? { ...b, pagesRead: currentPages } : b
-          )
-      );
-    }
-  }
+  };
 
   async function deleteBook(id) {
     try {
@@ -113,13 +89,9 @@ function Library() {
         const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${book.googleBooksId}`);
         const data = await res.json();
         const previewLink = data.volumeInfo?.previewLink;
-        if (previewLink) {
-          window.open(previewLink, "_blank");
-        } else {
-          alert("Для цієї книги немає попереднього перегляду в Google Books");
-        }
-      } catch (err) {
-        console.error(err);
+        if (previewLink) window.open(previewLink, "_blank");
+        else alert("Для цієї книги немає попереднього перегляду в Google Books");
+      } catch {
         alert("Не вдалося отримати посилання для читання");
       }
     } else if (book.filePath && book.type === "pdf") {
@@ -137,9 +109,12 @@ function Library() {
     return Math.min(100, Math.round((read / book.pages) * 100));
   }
 
-  if (loadingAuth) {
-    return <div className="page">Завантаження...</div>;
-  }
+  const openProgressModal = (book) => {
+    setSelectedBook(book);
+    setShowProgressModal(true);
+  };
+
+  if (loadingAuth) return <div className="page">Завантаження...</div>;
 
   if (!isAuthenticated) {
     return (
@@ -157,7 +132,7 @@ function Library() {
   return (
       <div className="page">
         <h1>My Library</h1>
-        <button className="btn btn-primary" onClick={() => setShowModal(true)}>Додати книгу</button>
+        <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>Додати книгу</button>
 
         {books.length === 0 ? (
             <p style={{ textAlign: "center", marginTop: "2rem" }}>
@@ -167,6 +142,7 @@ function Library() {
             <div className="library-grid">
               {books.map((b) => {
                 const percent = getPercent(b);
+                const timeSpent = formatTime(b.totalMinutes || 0);
                 return (
                     <div key={b.id} className="library-card">
                       {b.cover ? (
@@ -174,9 +150,7 @@ function Library() {
                             <img src={b.cover} className="library-cover" alt={b.title} />
                           </div>
                       ) : (
-                          <div className="library-cover-placeholder">
-                            <span>📖</span>
-                          </div>
+                          <div className="library-cover-placeholder"><span>📖</span></div>
                       )}
 
                       {b.googleBooksId ? (
@@ -187,7 +161,12 @@ function Library() {
                           <h3>{b.title}</h3>
                       )}
                       <p>{b.author}</p>
-                      <p>{b.pages} стор.</p>
+
+                      {/* Прогрес сторінок */}
+                      <p>{b.pagesRead} / {b.pages} стор.</p>
+
+                      {/* Витрачений час */}
+                      <p>⏱ {timeSpent}</p>
 
                       <div className="progress">
                         <div className="progress-bar" style={{ width: `${percent}%` }} />
@@ -195,8 +174,9 @@ function Library() {
                       <p className="progress-percent">{percent}% прочитано</p>
 
                       <div className="library-controls">
-                        <button className="btn btn-outline small" onClick={() => updateProgress(b, 10)}>+10%</button>
-                        <button className="btn btn-outline small" onClick={() => updateProgress(b, -10)}>-10%</button>
+                        <button className="btn btn-outline small" onClick={() => openProgressModal(b)}>
+                          Ваш прогрес
+                        </button>
                         <button className="btn btn-danger small" onClick={() => deleteBook(b.id)}>Видалити</button>
                         <button className="btn btn-primary small" onClick={() => handleReadBook(b)}>Читати</button>
                       </div>
@@ -206,7 +186,14 @@ function Library() {
             </div>
         )}
 
-        {showModal && <AddBookModal close={() => setShowModal(false)} refresh={loadBooks} />}
+        {showAddModal && <AddBookModal close={() => setShowAddModal(false)} refresh={loadBooks} />}
+        {showProgressModal && selectedBook && (
+            <ProgressModal
+                book={selectedBook}
+                onClose={() => setShowProgressModal(false)}
+                onSave={updateBookProgress}
+            />
+        )}
       </div>
   );
 }

@@ -487,3 +487,18 @@ body {
     width: 100%;
   }
 }
+.library-card p {
+  margin: 4px 0;
+  font-size: 0.85rem;
+  color: #aaa;
+}
+/* або підкреслити важливість */
+.library-card p:first-of-type {
+  font-weight: bold;
+  color: #ddd;
+}
+.library-card p:has(> span) { /* для іконки часу */
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

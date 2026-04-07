@@ -182,7 +182,9 @@
       "currentPage": 0,
       "minutesRead": 10,
       "format": "epub",
-      "updatedAt": "2026-04-07T12:33:56.628Z"
+      "updatedAt": "2026-04-07T15:40:45.528Z",
+      "pagesRead": 225,
+      "totalMinutes": 0
     },
     {
       "id": "1775567176656",
@@ -211,6 +213,22 @@
       "pagesRead": 100,
       "totalMinutes": 61,
       "updatedAt": "2026-04-07T15:15:33.689Z"
+    },
+    {
+      "id": "1775576409367",
+      "userId": "1775214544577",
+      "bookId": "HHsjAAAAMAAJ",
+      "pagesRead": 100,
+      "totalMinutes": 98,
+      "updatedAt": "2026-04-07T15:40:09.367Z"
+    },
+    {
+      "id": "1775576586306",
+      "userId": "1775214544577",
+      "bookId": "1775573629706",
+      "pagesRead": 2,
+      "totalMinutes": 2,
+      "updatedAt": "2026-04-07T15:43:11.194Z"
     }
   ],
   "stats": [],
