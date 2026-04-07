@@ -163,6 +163,46 @@
       "minutesRead": 10,
       "format": "epub",
       "updatedAt": "2026-04-07T11:18:50.414Z"
+    },
+    {
+      "id": "1775565209878",
+      "userId": "1775214544577",
+      "bookId": "rNRNAQAAIAAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-07T12:33:31.855Z"
+    },
+    {
+      "id": "1775565235083",
+      "userId": "1775214544577",
+      "bookId": "Si6JL8UNhu8C",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-07T12:33:56.628Z"
+    },
+    {
+      "id": "1775567176656",
+      "userId": "1775214544577",
+      "bookId": "XKOzEQAAQBAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-07T13:06:48.818Z"
+    },
+    {
+      "id": "1775567494746",
+      "userId": "1775214544577",
+      "bookId": "vw0LEQAAQBAJ",
+      "progressPercent": 0,
+      "currentPage": 0,
+      "minutesRead": 10,
+      "format": "epub",
+      "updatedAt": "2026-04-07T13:11:37.057Z"
     }
   ],
   "stats": [],
@@ -289,81 +329,88 @@
       "createdAt": "2026-04-06T13:11:51.446Z"
     },
     {
-      "id": "1775559716058",
+      "id": "1775565234904",
       "userId": "1775214544577",
-      "title": "The Oxford Companion to Twentieth-century Literature in English",
-      "author": "Jenny Stringer",
-      "pages": 751,
+      "title": "Світова література. 8 клас: Авторські уроки",
+      "author": "Л. А. Чередник",
+      "pages": 225,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/content?id=_HEoxN_I4NAC&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE71cQ2EUvw8EF3yddi6hhvMGRgy81QyKUG0WAv-er8_TuaEwnl9cYd279I2cnKUz_tbwoMwxHYWypjMdo15qPXgPAO3IKLqob8Jl2tLfM2b_THUGtRtNZlIkbB0WWFuoPX4WCzNF&source=gbs_api",
-      "createdAt": "2026-04-07T11:01:56.058Z"
+      "cover": "http://books.google.com/books/content?id=Si6JL8UNhu8C&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73YN3uGxmQIso5n-QY9A4R-OnnmzBoheUiE4ZvgSIyj0SkeRdW0EvinmQeLl3wnS6szZ-yw-vIeQGIeUQLk59pDhLTqZw30BHaGPIIOTxFcx5wfems5bsAhvCE0M0CWmkdJMENC&source=gbs_api",
+      "googleBooksId": "Si6JL8UNhu8C",
+      "createdAt": "2026-04-07T12:33:54.904Z"
     },
     {
-      "id": "1775559738855",
+      "id": "1775565957750",
       "userId": "1775214544577",
-      "title": "The Oxford Companion to Twentieth-Century Literature in English",
-      "author": "Jenny Stringer",
-      "pages": 751,
+      "title": "Художня література і духовне життя суспільства",
+      "author": "Невідомий автор",
+      "pages": 282,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=4QZREAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE70buaYDlq98dvCqOQlghfwLzoEQXWZxB9QmsQ7LuVNRvC1hEhYVJaTXf7eX5dVRG1tG58XO5Seb0Ka33VBTpHHYt1-QLyqV2JCLdo0XlqH0S1sbiRhFKTNP4oHpbWSPI2GFfi5Y&source=gbs_api",
-      "createdAt": "2026-04-07T11:02:18.855Z"
+      "cover": "http://books.google.com/books/content?id=HHsjAAAAMAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+      "googleBooksId": "HHsjAAAAMAAJ",
+      "createdAt": "2026-04-07T12:45:57.750Z"
     },
     {
-      "id": "1775560698950",
+      "id": "1775565977952",
       "userId": "1775214544577",
-      "title": "Bestsellers",
-      "author": "Clive Bloom",
-      "pages": 425,
+      "title": "Книга ночі",
+      "author": "Голлі Блек",
+      "pages": 467,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/content?id=UhQeAQAAIAAJ&printsec=frontcover&img=1&zoom=1&imgtk=AFLRE70HKISR34FASD9XOa9wwujjkQLXL-BAhqfFhNaoTqinL02P6VY8V6PxHu1XaTh-ysy-kkZjJ1b8oD0ezETTz7l5Hd5QyKYujxpzgHEb2v8gXKY5XYFVC_MfOvsnltqfO35dxY_X&source=gbs_api",
-      "createdAt": "2026-04-07T11:18:18.950Z"
+      "cover": "http://books.google.com/books/content?id=4j4oEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "4j4oEQAAQBAJ",
+      "createdAt": "2026-04-07T12:46:17.952Z"
     },
     {
-      "id": "1775560707010",
+      "id": "1775565990853",
       "userId": "1775214544577",
-      "title": "Bestsellers",
-      "author": "C. Bloom",
-      "pages": 425,
+      "title": "Книга інших місць",
+      "author": "Кіану Рівз",
+      "pages": 350,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=CpKFDAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73bmNkdi-SF_cqxyxOqCZ5GaV08_UFQe9NEMdrPP7HPYm2pigDR-emPIXsJ0iWd2cQsibGUOAmewPeMW6xV9aD8J4r0fkAu9toYBhjfbv_RSzbrKNN_WXhkpa6XbkL1TccnZkM0&source=gbs_api",
-      "createdAt": "2026-04-07T11:18:27.010Z"
+      "cover": "http://books.google.com/books/content?id=XKOzEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "XKOzEQAAQBAJ",
+      "createdAt": "2026-04-07T12:46:30.853Z"
     },
     {
-      "id": "1775560719800",
+      "id": "1775566001754",
       "userId": "1775214544577",
-      "title": "Bestsellers: Popular Fiction Since 1900",
-      "author": "Clive Bloom",
-      "pages": 459,
+      "title": "Ізмарагд княгині Несвіцької",
+      "author": " Олександр Ірванець",
+      "pages": 119,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=aptXEAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE71Uxx3RKJU8WcaCXtbf0C81XcTxpecn2Rn2rEaHzV-lv9eMCrq8bvBDdRBwqKMtOyGZNK_WY5O5H6I6bYgusy7QJGAHqCG9CKoLk2APi6akDT72XKSgeyKPz4aDAetxXU8V9FY7&source=gbs_api",
-      "createdAt": "2026-04-07T11:18:39.800Z"
+      "cover": "http://books.google.com/books/content?id=vw0LEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "vw0LEQAAQBAJ",
+      "createdAt": "2026-04-07T12:46:41.754Z"
     },
     {
-      "id": "1775560730266",
+      "id": "1775566028885",
       "userId": "1775214544577",
-      "title": "Bestsellers: Popular Fiction Since 1900",
-      "author": "Clive Bloom",
-      "pages": 459,
+      "title": "Всі мої ключі і Ґайя. Книга перша",
+      "author": "Матолінець Наталія",
+      "pages": 418,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=aptXEAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73xhwHf7voYA96cTT_OsEcpx3hFBv7Abv_tv8xfknAoPAydrQgTbutqdqbG7LqRxy7rWtLRKMw6QyjgKohZJK2zCPbavdRWWcEM-Xld_b2U4355JTEx593Z0Lf2mTjVbf7y7JJU&source=gbs_api",
-      "createdAt": "2026-04-07T11:18:50.266Z"
+      "cover": "http://books.google.com/books/content?id=Yl-0EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "Yl-0EAAAQBAJ",
+      "createdAt": "2026-04-07T12:47:08.885Z"
     },
     {
-      "id": "1775560746612",
+      "id": "1775567019232",
       "userId": "1775214544577",
-      "title": "The Oxford Companion to Twentieth-Century Literature in English",
-      "author": "Jenny Stringer",
-      "pages": 751,
+      "title": "Вигнанець і навчена відьма",
+      "author": "Андрій Кокотюха",
+      "pages": 304,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=4QZREAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE72fVnHnPgUaxjVqkXreG__Hj4nUY2IUCHvnkISI64CHL80dTMYV-hhZTBBDe4Y0wBNN6ag_Xn65NApqK_yCB9UAYIvqGU7ObfHo-4rr9cSKIQfPk5FgUROQIQQBd-wywRQ9NQ5m&source=gbs_api",
-      "createdAt": "2026-04-07T11:19:06.612Z"
+      "cover": "http://books.google.com/books/content?id=vTo6EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "vTo6EAAAQBAJ",
+      "createdAt": "2026-04-07T13:03:39.232Z"
     }
   ],
   "reminders": [],

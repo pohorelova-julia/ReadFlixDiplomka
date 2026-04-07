@@ -1,4 +1,4 @@
-// Library.jsx
+// frontend/src/pages/Library.jsx
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
@@ -10,7 +10,6 @@ function Library() {
   const [showModal, setShowModal] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loadingAuth, setLoadingAuth] = useState(true);
-  const [navigatingId, setNavigatingId] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -60,23 +59,37 @@ function Library() {
     }
   }
 
-  // Функция поиска Google Books ID – оставлена, но не используется для отображения
-  async function findGoogleBooksId(title, author) {
-    const query = `${title} ${author}`.trim();
-    const res = await fetch(
-        `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=1`
-    );
-    const data = await res.json();
-    if (data.items && data.items.length > 0) {
-      return data.items[0].id;
+  // Функція для переходу на сторінку деталей книги
+  function handleBookClick(book) {
+    if (book.googleBooksId) {
+      navigate(`/book/${book.googleBooksId}`);
+    } else {
+      alert("Для цієї книги немає посилання на перегляд");
     }
-    return null;
   }
 
-  async function handleBookClick(book) {
-    // Переход на страницу книги отключён
-    alert("Перегляд книг тимчасово вимкнено");
-    return;
+  // Нова функція для читання книги
+  async function handleReadBook(book) {
+    if (book.googleBooksId) {
+      try {
+        const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${book.googleBooksId}`);
+        const data = await res.json();
+        const previewLink = data.volumeInfo?.previewLink;
+        if (previewLink) {
+          window.open(previewLink, '_blank');
+        } else {
+          alert('Для цієї книги немає попереднього перегляду в Google Books');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Не вдалося отримати посилання для читання');
+      }
+    } else if (book.filePath) {
+      // Якщо книга завантажена як EPUB – можна реалізувати внутрішній читач
+      alert('Читання завантажених книг поки не підтримується. Завантажте книгу з Google Books.');
+    } else {
+      alert('Немає способу прочитати цю книгу');
+    }
   }
 
   if (loadingAuth) {
@@ -108,22 +121,68 @@ function Library() {
           Додати книгу
         </button>
 
-        {/* Отображение книг полностью скрыто */}
-        <div style={{ textAlign: "center", marginTop: "2rem" }}>
-          <p>Список книг приховано. Ви можете додавати нові книги через кнопку вище.</p>
-          <p>Додані книги зберігаються в базі даних, але не відображаються на екрані.</p>
-        </div>
+        {books.length === 0 ? (
+            <p style={{ textAlign: "center", marginTop: "2rem" }}>
+              У вашій бібліотеці ще немає книг. Додайте їх через кнопку вище або з головної сторінки.
+            </p>
+        ) : (
+            <div className="library-grid">
+              {books.map((b) => (
+                  <div key={b.id} className="library-card">
+                    {/* Обкладинка клікабельна */}
+                    {b.cover && (
+                        <div onClick={() => handleBookClick(b)} style={{ cursor: "pointer" }}>
+                          <img src={b.cover} className="library-cover" alt={b.title} />
+                        </div>
+                    )}
+                    {/* Назва клікабельна */}
+                    <h3
+                        onClick={() => handleBookClick(b)}
+                        style={{ cursor: "pointer", color: "#007bff", textDecoration: "underline" }}
+                    >
+                      {b.title}
+                    </h3>
+                    <p>{b.author}</p>
+                    <p>{b.pages} стор.</p>
 
-        {/* Скрытый список книг (закомментирован) – если нужно будет вернуть, раскомментируйте */}
-        {/*
-      <div className="library-grid">
-        {books.map((b) => (
-          <div key={b.id} className="library-card">
-            ...
-          </div>
-        ))}
-      </div>
-      */}
+                    <div className="progress">
+                      <div
+                          className="progress-bar"
+                          style={{ width: (b.progress || 0) + "%" }}
+                      />
+                    </div>
+
+                    <div className="library-controls">
+                      <button
+                          className="btn btn-outline small"
+                          onClick={() => updateProgress(b.id, Math.min((b.progress || 0) + 10, 100))}
+                      >
+                        +10%
+                      </button>
+                      <button
+                          className="btn btn-outline small"
+                          onClick={() => updateProgress(b.id, Math.max((b.progress || 0) - 10, 0))}
+                      >
+                        -10%
+                      </button>
+                      <button
+                          className="btn btn-danger small"
+                          onClick={() => deleteBook(b.id)}
+                      >
+                        Видалити
+                      </button>
+                      {/* НОВА КНОПКА "ЧИТАТИ" */}
+                      <button
+                          className="btn btn-primary small"
+                          onClick={() => handleReadBook(b)}
+                      >
+                        Читати
+                      </button>
+                    </div>
+                  </div>
+              ))}
+            </div>
+        )}
 
         {showModal && (
             <AddBookModal close={() => setShowModal(false)} refresh={loadBooks} />
