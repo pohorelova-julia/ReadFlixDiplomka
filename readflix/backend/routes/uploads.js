@@ -5,6 +5,9 @@ const path = require("path");
 const multer = require("multer");
 const auth = require("../middleware/authMiddleware");
 
+// Для автоматичної генерації обкладинки з PDF (опціонально)
+// const { fromPath } = require("pdf2pic");
+
 const router = express.Router();
 const dbPath = path.join(__dirname, "../data/db.json");
 const uploadDir = path.join(__dirname, "../../frontend/public/uploads");
@@ -14,10 +17,8 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 const storage = multer.diskStorage({
-  destination: function (_req, _file, cb) {
-    cb(null, uploadDir);
-  },
-  filename: function (_req, file, cb) {
+  destination: (_req, _file, cb) => cb(null, uploadDir),
+  filename: (_req, file, cb) => {
     const cleanName = `${Date.now()}-${file.originalname.replace(/\s+/g, "_")}`;
     cb(null, cleanName);
   },
@@ -33,21 +34,17 @@ function writeDB(data) {
   fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
 }
 
-// Отримати список завантажених файлів (не використовується в Library, але залишаємо)
+// GET /api/uploads – список завантажень користувача
 router.get("/", auth, (req, res) => {
   const db = readDB();
   const uploads = (db.uploads || []).filter((item) => item.userId === req.user.id);
   res.json(uploads);
 });
 
-// Старий ендпоінт для простого завантаження (без додавання в бібліотеку)
+// POST /api/uploads – просте завантаження (без бібліотеки)
 router.post("/", auth, upload.single("bookFile"), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ message: "Файл не завантажено" });
-  }
-
+  if (!req.file) return res.status(400).json({ message: "Файл не завантажено" });
   const db = readDB();
-
   const fileRecord = {
     id: Date.now().toString(),
     userId: req.user.id,
@@ -57,29 +54,60 @@ router.post("/", auth, upload.single("bookFile"), (req, res) => {
     path: `/uploads/${req.file.filename}`,
     createdAt: new Date().toISOString(),
   };
-
   if (!db.uploads) db.uploads = [];
   db.uploads.push(fileRecord);
   writeDB(db);
   res.json(fileRecord);
 });
 
-// НОВИЙ ЕНДПОІНТ: завантаження PDF + створення запису в бібліотеці
-router.post("/upload-pdf", auth, upload.single("file"), async (req, res) => {
+// POST /api/uploads/upload-pdf – завантаження PDF + створення запису в бібліотеці
+router.post("/upload-pdf", auth, upload.fields([
+  { name: "file", maxCount: 1 },
+  { name: "cover", maxCount: 1 }
+]), async (req, res) => {
   try {
     const { title, author, pages } = req.body;
-
     if (!title || !author) {
       return res.status(400).json({ message: "Назва та автор обов'язкові" });
     }
-    if (!req.file) {
-      return res.status(400).json({ message: "Файл не завантажено" });
+    const pdfFile = req.files?.file?.[0];
+    if (!pdfFile) {
+      return res.status(400).json({ message: "PDF файл не завантажено" });
     }
 
     const db = readDB();
     if (!db.library) db.library = [];
 
-    const filePath = `/uploads/${req.file.filename}`;
+    const filePath = `/uploads/${pdfFile.filename}`;
+    let coverPath = "";
+
+    // 1. Якщо користувач завантажив обкладинку – використовуємо її
+    if (req.files?.cover?.[0]) {
+      coverPath = `/uploads/${req.files.cover[0].filename}`;
+    }
+    // 2. Інакше – спроба згенерувати з першої сторінки PDF (опціонально)
+
+    else {
+      try {
+        const pdfPath = path.join(uploadDir, pdfFile.filename);
+        const options = {
+          density: 100,
+          saveFilename: `${path.parse(pdfFile.filename).name}-cover`,
+          savePath: uploadDir,
+          format: "png",
+          width: 300,
+          height: 450
+        };
+        const convert = fromPath(pdfPath, options);
+        const page = await convert(1);
+        if (page && page.path) {
+          coverPath = `/uploads/${path.basename(page.path)}`;
+        }
+      } catch (genErr) {
+        console.error("Не вдалося згенерувати обкладинку:", genErr);
+      }
+    }
+
 
     const newBook = {
       id: Date.now().toString(),
@@ -87,27 +115,39 @@ router.post("/upload-pdf", auth, upload.single("file"), async (req, res) => {
       title: title.trim(),
       author: author.trim(),
       pages: Number(pages) || 0,
-      type: "pdf",                       // для розрізнення
+      type: "pdf",
       progress: 0,
-      cover: "",                         // можна додати генерацію обкладинки з PDF
-      filePath,                          // шлях до PDF
+      cover: coverPath,
+      filePath,
       createdAt: new Date().toISOString(),
     };
 
     db.library.push(newBook);
     writeDB(db);
 
-    // Також зберігаємо в uploads, якщо потрібно
+    // Додаємо записи в uploads (для історії)
     if (!db.uploads) db.uploads = [];
     db.uploads.push({
-      id: Date.now().toString() + "-upload",
+      id: Date.now().toString() + "-pdf",
       userId: req.user.id,
-      filename: req.file.filename,
-      originalname: req.file.originalname,
-      mimetype: req.file.mimetype,
+      filename: pdfFile.filename,
+      originalname: pdfFile.originalname,
+      mimetype: pdfFile.mimetype,
       path: filePath,
       createdAt: new Date().toISOString(),
     });
+    if (coverPath) {
+      const coverOriginal = req.files?.cover?.[0]?.originalname || "auto-cover.png";
+      db.uploads.push({
+        id: Date.now().toString() + "-cover",
+        userId: req.user.id,
+        filename: path.basename(coverPath),
+        originalname: coverOriginal,
+        mimetype: "image/png",
+        path: coverPath,
+        createdAt: new Date().toISOString(),
+      });
+    }
     writeDB(db);
 
     res.json(newBook);

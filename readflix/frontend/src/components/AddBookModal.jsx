@@ -6,6 +6,8 @@ function AddBookModal({ close, refresh }) {
     const [author, setAuthor] = useState("");
     const [pages, setPages] = useState("");
     const [file, setFile] = useState(null);
+    const [coverFile, setCoverFile] = useState(null);
+    const [coverPreview, setCoverPreview] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -17,6 +19,19 @@ function AddBookModal({ close, refresh }) {
         } else {
             setFile(null);
             setError("Будь ласка, оберіть PDF файл");
+        }
+    };
+
+    const handleCoverChange = (e) => {
+        const selected = e.target.files[0];
+        if (selected && selected.type.startsWith("image/")) {
+            setCoverFile(selected);
+            setCoverPreview(URL.createObjectURL(selected));
+            setError("");
+        } else {
+            setCoverFile(null);
+            setCoverPreview(null);
+            if (e.target.files.length) setError("Оберіть зображення (jpg, png, webp)");
         }
     };
 
@@ -43,6 +58,7 @@ function AddBookModal({ close, refresh }) {
         formData.append("author", author);
         formData.append("pages", pages);
         formData.append("file", file);
+        if (coverFile) formData.append("cover", coverFile);
 
         try {
             const token = localStorage.getItem("token");
@@ -61,7 +77,7 @@ function AddBookModal({ close, refresh }) {
 
             const newBook = await response.json();
             alert(`Книгу "${newBook.title}" додано до бібліотеки!`);
-            refresh(); // оновлює список книг
+            refresh();
             close();
         } catch (err) {
             console.error(err);
@@ -78,42 +94,32 @@ function AddBookModal({ close, refresh }) {
                 <form onSubmit={handleSubmit}>
                     <label>
                         Назва книги *
-                        <input
-                            type="text"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            required
-                        />
+                        <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required />
                     </label>
 
                     <label>
                         Автор *
-                        <input
-                            type="text"
-                            value={author}
-                            onChange={(e) => setAuthor(e.target.value)}
-                            required
-                        />
+                        <input type="text" value={author} onChange={(e) => setAuthor(e.target.value)} required />
                     </label>
 
                     <label>
                         Кількість сторінок
-                        <input
-                            type="number"
-                            value={pages}
-                            onChange={(e) => setPages(e.target.value)}
-                            min="0"
-                        />
+                        <input type="number" value={pages} onChange={(e) => setPages(e.target.value)} min="0" />
+                    </label>
+
+                    <label>
+                        Обкладинка (зображення, необов'язково)
+                        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleCoverChange} />
+                        {coverPreview && (
+                            <div style={{ marginTop: "8px" }}>
+                                <img src={coverPreview} alt="Preview" style={{ maxWidth: "100%", maxHeight: "120px", borderRadius: "6px" }} />
+                            </div>
+                        )}
                     </label>
 
                     <label>
                         PDF файл *
-                        <input
-                            type="file"
-                            accept="application/pdf"
-                            onChange={handleFileChange}
-                            required
-                        />
+                        <input type="file" accept="application/pdf" onChange={handleFileChange} required />
                     </label>
 
                     {error && <p className="error-message">{error}</p>}

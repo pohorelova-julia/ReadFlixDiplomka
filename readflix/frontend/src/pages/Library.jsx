@@ -59,7 +59,6 @@ function Library() {
     }
   }
 
-  // Перехід на сторінку деталей книги (тільки для Google Books)
   function handleBookClick(book) {
     if (book.googleBooksId) {
       navigate(`/book/${book.googleBooksId}`);
@@ -68,9 +67,7 @@ function Library() {
     }
   }
 
-  // Читання книги
   async function handleReadBook(book) {
-    // 1. Книга з Google Books
     if (book.googleBooksId) {
       try {
         const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${book.googleBooksId}`);
@@ -85,17 +82,11 @@ function Library() {
         console.error(err);
         alert('Не вдалося отримати посилання для читання');
       }
-    }
-    // 2. Завантажена PDF-книга
-    else if (book.filePath && book.type === 'pdf') {
+    } else if (book.filePath && book.type === 'pdf') {
       window.open(`http://localhost:5000${book.filePath}`, '_blank');
-    }
-    // 3. Інший тип завантаженої книги
-    else if (book.filePath) {
+    } else if (book.filePath) {
       alert('Читання цього формату поки не підтримується. Використовуйте PDF.');
-    }
-    // 4. Немає способу
-    else {
+    } else {
       alert('Немає способу прочитати цю книгу');
     }
   }
@@ -110,12 +101,8 @@ function Library() {
           <h2>Ви не зареєстровані</h2>
           <p>Щоб користуватися бібліотекою, будь ласка, зареєструйтесь або увійдіть.</p>
           <div className="auth-buttons">
-            <Link to="/register" className="btn btn-primary">
-              Зареєструватися
-            </Link>
-            <Link to="/login" className="btn btn-outline">
-              Увійти
-            </Link>
+            <Link to="/register" className="btn btn-primary">Зареєструватися</Link>
+            <Link to="/login" className="btn btn-outline">Увійти</Link>
           </div>
         </div>
     );
@@ -124,10 +111,7 @@ function Library() {
   return (
       <div className="page">
         <h1>My Library</h1>
-
-        <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-          Додати книгу
-        </button>
+        <button className="btn btn-primary" onClick={() => setShowModal(true)}>Додати книгу</button>
 
         {books.length === 0 ? (
             <p style={{ textAlign: "center", marginTop: "2rem" }}>
@@ -137,9 +121,9 @@ function Library() {
             <div className="library-grid">
               {books.map((b) => (
                   <div key={b.id} className="library-card">
-                    {/* Обкладинка клікабельна тільки для Google Books */}
-                    {b.cover && b.googleBooksId ? (
-                        <div onClick={() => handleBookClick(b)} style={{ cursor: "pointer" }}>
+                    {/* Обкладинка: якщо є cover – показуємо, інакше плейсхолдер */}
+                    {b.cover ? (
+                        <div onClick={() => b.googleBooksId && handleBookClick(b)} style={{ cursor: b.googleBooksId ? "pointer" : "default" }}>
                           <img src={b.cover} className="library-cover" alt={b.title} />
                         </div>
                     ) : (
@@ -147,12 +131,10 @@ function Library() {
                           <span>📖</span>
                         </div>
                     )}
-                    {/* Назва клікабельна тільки для Google Books */}
+
+                    {/* Назва: клікабельна тільки для Google Books */}
                     {b.googleBooksId ? (
-                        <h3
-                            onClick={() => handleBookClick(b)}
-                            style={{ cursor: "pointer", color: "#007bff", textDecoration: "underline" }}
-                        >
+                        <h3 onClick={() => handleBookClick(b)} style={{ cursor: "pointer", color: "#007bff", textDecoration: "underline" }}>
                           {b.title}
                         </h3>
                     ) : (
@@ -162,46 +144,21 @@ function Library() {
                     <p>{b.pages} стор.</p>
 
                     <div className="progress">
-                      <div
-                          className="progress-bar"
-                          style={{ width: (b.progress || 0) + "%" }}
-                      />
+                      <div className="progress-bar" style={{ width: (b.progress || 0) + "%" }} />
                     </div>
 
                     <div className="library-controls">
-                      <button
-                          className="btn btn-outline small"
-                          onClick={() => updateProgress(b.id, Math.min((b.progress || 0) + 10, 100))}
-                      >
-                        +10%
-                      </button>
-                      <button
-                          className="btn btn-outline small"
-                          onClick={() => updateProgress(b.id, Math.max((b.progress || 0) - 10, 0))}
-                      >
-                        -10%
-                      </button>
-                      <button
-                          className="btn btn-danger small"
-                          onClick={() => deleteBook(b.id)}
-                      >
-                        Видалити
-                      </button>
-                      <button
-                          className="btn btn-primary small"
-                          onClick={() => handleReadBook(b)}
-                      >
-                        Читати
-                      </button>
+                      <button className="btn btn-outline small" onClick={() => updateProgress(b.id, Math.min((b.progress || 0) + 10, 100))}>+10%</button>
+                      <button className="btn btn-outline small" onClick={() => updateProgress(b.id, Math.max((b.progress || 0) - 10, 0))}>-10%</button>
+                      <button className="btn btn-danger small" onClick={() => deleteBook(b.id)}>Видалити</button>
+                      <button className="btn btn-primary small" onClick={() => handleReadBook(b)}>Читати</button>
                     </div>
                   </div>
               ))}
             </div>
         )}
 
-        {showModal && (
-            <AddBookModal close={() => setShowModal(false)} refresh={loadBooks} />
-        )}
+        {showModal && <AddBookModal close={() => setShowModal(false)} refresh={loadBooks} />}
       </div>
   );
 }

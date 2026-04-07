@@ -413,16 +413,16 @@
       "createdAt": "2026-04-07T13:03:39.232Z"
     },
     {
-      "id": "1775572709451",
+      "id": "1775573629706",
       "userId": "1775214544577",
       "title": "Основи Програмування",
       "author": "Козак Л.І. Костюк І.В. Стасевич С.П.",
       "pages": 10,
       "type": "pdf",
       "progress": 0,
-      "cover": "",
-      "filePath": "/uploads/1775572709434-Osnovy-prohramuvannia-1.pdf",
-      "createdAt": "2026-04-07T14:38:29.451Z"
+      "cover": "/uploads/1775573629703-ÐÐ½ÑÐ¼Ð¾Ðº_ÐµÐºÑÐ°Ð½Ð°_2026-04-07_175255.png",
+      "filePath": "/uploads/1775573629693-Osnovy-prohramuvannia-1.pdf",
+      "createdAt": "2026-04-07T14:53:49.706Z"
     }
   ],
   "reminders": [],
@@ -453,6 +453,24 @@
       "mimetype": "application/pdf",
       "path": "/uploads/1775572709434-Osnovy-prohramuvannia-1.pdf",
       "createdAt": "2026-04-07T14:38:29.452Z"
+    },
+    {
+      "id": "1775573629707-pdf",
+      "userId": "1775214544577",
+      "filename": "1775573629693-Osnovy-prohramuvannia-1.pdf",
+      "originalname": "Osnovy-prohramuvannia-1.pdf",
+      "mimetype": "application/pdf",
+      "path": "/uploads/1775573629693-Osnovy-prohramuvannia-1.pdf",
+      "createdAt": "2026-04-07T14:53:49.707Z"
+    },
+    {
+      "id": "1775573629707-cover",
+      "userId": "1775214544577",
+      "filename": "1775573629703-ÐÐ½ÑÐ¼Ð¾Ðº_ÐµÐºÑÐ°Ð½Ð°_2026-04-07_175255.png",
+      "originalname": "ÐÐ½ÑÐ¼Ð¾Ðº ÐµÐºÑÐ°Ð½Ð° 2026-04-07 175255.png",
+      "mimetype": "image/png",
+      "path": "/uploads/1775573629703-ÐÐ½ÑÐ¼Ð¾Ðº_ÐµÐºÑÐ°Ð½Ð°_2026-04-07_175255.png",
+      "createdAt": "2026-04-07T14:53:49.707Z"
     }
   ]
 }
