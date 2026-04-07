@@ -29,6 +29,20 @@ router.post("/", auth, (req, res) => {
   }
 
   const db = readDB();
+  if (!db.library) db.library = [];
+
+  // Перевірка на дублікат
+  const existing = db.library.find(
+      (item) =>
+          item.userId === req.user.id &&
+          ( (googleBooksId && item.googleBooksId === googleBooksId) ||
+              (!googleBooksId && item.title === title && item.author === author) )
+  );
+
+  if (existing) {
+    // Книга вже є – повертаємо її без створення нової
+    return res.status(409).json({ message: "Книга вже в бібліотеці", book: existing });
+  }
 
   const book = {
     id: Date.now().toString(),
@@ -39,13 +53,11 @@ router.post("/", auth, (req, res) => {
     type: type || "paper",
     progress: 0,
     cover: cover || "",
-    googleBooksId: googleBooksId || null,   // <-- store Google Books ID
+    googleBooksId: googleBooksId || null,
     createdAt: new Date().toISOString()
   };
 
-  if (!db.library) db.library = [];
   db.library.push(book);
-
   writeDB(db);
   res.json(book);
 });

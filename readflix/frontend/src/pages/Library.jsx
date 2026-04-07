@@ -10,7 +10,7 @@ function Library() {
   const [showModal, setShowModal] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loadingAuth, setLoadingAuth] = useState(true);
-  const [navigatingId, setNavigatingId] = useState(null); // для индикатора загрузки
+  const [navigatingId, setNavigatingId] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -60,7 +60,7 @@ function Library() {
     }
   }
 
-  // Функция для поиска Google Books ID по названию и автору
+  // Функция поиска Google Books ID – оставлена, но не используется для отображения
   async function findGoogleBooksId(title, author) {
     const query = `${title} ${author}`.trim();
     const res = await fetch(
@@ -73,31 +73,10 @@ function Library() {
     return null;
   }
 
-  // Обработчик клика по книге
   async function handleBookClick(book) {
-    if (book.googleBooksId) {
-      // Если ID уже есть – сразу переходим
-      navigate(`/book/${book.googleBooksId}`);
-      return;
-    }
-
-    // Если ID нет – пытаемся найти через API
-    setNavigatingId(book.id);
-    try {
-      const foundId = await findGoogleBooksId(book.title, book.author);
-      if (foundId) {
-        // Можно сохранить найденный ID в БД для будущих кликов (опционально)
-        // Для этого потребуется отдельный PATCH-запрос, но для простоты просто переходим
-        navigate(`/book/${foundId}`);
-      } else {
-        alert(`Не удалось найти книгу "${book.title}" в Google Books`);
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Ошибка поиска книги");
-    } finally {
-      setNavigatingId(null);
-    }
+    // Переход на страницу книги отключён
+    alert("Перегляд книг тимчасово вимкнено");
+    return;
   }
 
   if (loadingAuth) {
@@ -129,66 +108,22 @@ function Library() {
           Додати книгу
         </button>
 
-        <div className="library-grid">
-          {books.map((b) => (
-              <div key={b.id} className="library-card">
-                {/* Обложка кликабельна */}
-                {b.cover && (
-                    <div
-                        onClick={() => handleBookClick(b)}
-                        style={{ cursor: "pointer" }}
-                    >
-                      <img src={b.cover} className="library-cover" alt={b.title} />
-                    </div>
-                )}
-
-                {/* Название кликабельно */}
-                <h3
-                    onClick={() => handleBookClick(b)}
-                    style={{
-                      cursor: "pointer",
-                      color: "#007bff",
-                      textDecoration: "underline",
-                    }}
-                >
-                  {b.title}
-                  {navigatingId === b.id && " (поиск...)"}
-                </h3>
-
-                <p>{b.author}</p>
-                <p>{b.pages} pages</p>
-
-                <div className="progress">
-                  <div
-                      className="progress-bar"
-                      style={{ width: (b.progress || 0) + "%" }}
-                  />
-                </div>
-
-                <div className="library-controls">
-                  <button
-                      className="btn btn-outline"
-                      onClick={() =>
-                          updateProgress(b.id, Math.min((b.progress || 0) + 10, 100))
-                      }
-                  >
-                    +10%
-                  </button>
-                  <button
-                      className="btn btn-outline"
-                      onClick={() =>
-                          updateProgress(b.id, Math.max((b.progress || 0) - 10, 0))
-                      }
-                  >
-                    -10%
-                  </button>
-                  <button className="btn btn-danger" onClick={() => deleteBook(b.id)}>
-                    Видалити
-                  </button>
-                </div>
-              </div>
-          ))}
+        {/* Отображение книг полностью скрыто */}
+        <div style={{ textAlign: "center", marginTop: "2rem" }}>
+          <p>Список книг приховано. Ви можете додавати нові книги через кнопку вище.</p>
+          <p>Додані книги зберігаються в базі даних, але не відображаються на екрані.</p>
         </div>
+
+        {/* Скрытый список книг (закомментирован) – если нужно будет вернуть, раскомментируйте */}
+        {/*
+      <div className="library-grid">
+        {books.map((b) => (
+          <div key={b.id} className="library-card">
+            ...
+          </div>
+        ))}
+      </div>
+      */}
 
         {showModal && (
             <AddBookModal close={() => setShowModal(false)} refresh={loadBooks} />

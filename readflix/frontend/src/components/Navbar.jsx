@@ -16,7 +16,7 @@ function Navbar() {
           <Link to="/">Головна</Link>
           <Link to="/library">Library</Link>
           <Link to="/profile">Профіль</Link>
-          <Link to="/admin">Admin</Link>
+
         </nav>
       </div>
 
