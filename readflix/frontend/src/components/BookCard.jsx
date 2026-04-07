@@ -1,13 +1,20 @@
 // frontend/src/components/BookCard.jsx
 import { Link } from "react-router-dom";
 import { apiFetch } from "../services/api";
+import { useState } from "react";
 
 function BookCard({ book, onAdd }) {
+    const [imageError, setImageError] = useState(false);
+
+    // Правильне джерело: спочатку cover, потім image (для сумісності), потім плейсхолдер
+    const coverUrl = imageError
+        ? "https://via.placeholder.com/128x190?text=No+Cover"
+        : (book.cover || book.image || "https://via.placeholder.com/128x190?text=No+Cover");
+
     const handleAddToLibrary = async (e) => {
         e.preventDefault();
         e.stopPropagation();
 
-        // Перевірка: чи є токен?
         const token = localStorage.getItem("token");
         if (!token) {
             alert("Ви не авторизовані. Будь ласка, увійдіть.");
@@ -21,7 +28,7 @@ function BookCard({ book, onAdd }) {
                     title: book.title,
                     author: book.authors?.[0] || "Невідомий автор",
                     pages: book.pageCount || 0,
-                    cover: book.image,
+                    cover: coverUrl,
                     googleBooksId: book.id,
                     type: "online",
                 }),
@@ -44,7 +51,13 @@ function BookCard({ book, onAdd }) {
 
     return (
         <Link to={`/book/${book.id}`} className="book-card">
-            <img src={book.image} alt={book.title} className="book-cover" />
+            <img
+                src={coverUrl}
+                alt={book.title}
+                className="book-cover"
+                referrerPolicy="no-referrer"
+                onError={() => setImageError(true)}
+            />
             <div className="book-meta">
                 <h3>{book.title}</h3>
                 <p>{book.authors?.[0] || "Невідомий автор"}</p>

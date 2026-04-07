@@ -14,6 +14,7 @@ const libraryRoutes = require("./routes/library");
 const achievementsRoutes = require("./routes/achievements");
 const remindersRoutes = require("./routes/reminders");
 const uploadsRoutes = require("./routes/uploads");
+const recommendationsRoutes = require("./routes/recommendations");
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use("/api/library", libraryRoutes);
 app.use("/api/achievements", achievementsRoutes);
 app.use("/api/reminders", remindersRoutes);
 app.use("/api/uploads", uploadsRoutes);
+app.use("/api/recommendations", recommendationsRoutes);
 
 const PORT = process.env.PORT || 5000;
 
