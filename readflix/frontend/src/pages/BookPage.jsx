@@ -267,16 +267,7 @@ function BookPage() {
                         >
                             {adding ? "Додається..." : "Додати до бібліотеки"}
                         </button>
-                        {book.previewLink && (
-                            <a
-                                className="btn btn-outline"
-                                href={book.previewLink}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                Preview
-                            </a>
-                        )}
+                        {/* Кнопка Preview видалена */}
                     </div>
                 </div>
             </div>

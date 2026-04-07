@@ -425,6 +425,18 @@
       "cover": "/uploads/1775573629703-ÐÐ½ÑÐ¼Ð¾Ðº_ÐµÐºÑÐ°Ð½Ð°_2026-04-07_175255.png",
       "filePath": "/uploads/1775573629693-Osnovy-prohramuvannia-1.pdf",
       "createdAt": "2026-04-07T14:53:49.706Z"
+    },
+    {
+      "id": "1775577401795",
+      "userId": "1775214544577",
+      "title": "Сад Гетсиманський",
+      "author": "Іван Багряний",
+      "pages": 663,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=MxgREAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE70E52oGU6BFnfODhRORft2pSwCh7e8DZRVwFgdJ_9Hjd-ITBeAQahWvspzf42wpH5MGamLuzq1rotgunc9BPI6RVOvJgyUlXTDTvUNmzuW8d3J-suMutvsCQBc4Vp9IDkyuar8l&source=gbs_api",
+      "googleBooksId": "MxgREAAAQBAJ",
+      "createdAt": "2026-04-07T15:56:41.795Z"
     }
   ],
   "reminders": [],

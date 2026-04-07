@@ -131,7 +131,7 @@ function Library() {
 
   return (
       <div className="page">
-        <h1>My Library</h1>
+        <h1>Моя Бібліотека</h1>
         <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>Додати книгу</button>
 
         {books.length === 0 ? (
