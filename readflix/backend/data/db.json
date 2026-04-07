@@ -411,6 +411,18 @@
       "cover": "http://books.google.com/books/content?id=vTo6EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
       "googleBooksId": "vTo6EAAAQBAJ",
       "createdAt": "2026-04-07T13:03:39.232Z"
+    },
+    {
+      "id": "1775572709451",
+      "userId": "1775214544577",
+      "title": "Основи Програмування",
+      "author": "Козак Л.І. Костюк І.В. Стасевич С.П.",
+      "pages": 10,
+      "type": "pdf",
+      "progress": 0,
+      "cover": "",
+      "filePath": "/uploads/1775572709434-Osnovy-prohramuvannia-1.pdf",
+      "createdAt": "2026-04-07T14:38:29.451Z"
     }
   ],
   "reminders": [],
@@ -432,6 +444,15 @@
       "mimetype": "application/epub+zip",
       "path": "/uploads/1772927007845-demo.epub",
       "createdAt": "2026-03-07T23:43:27.848Z"
+    },
+    {
+      "id": "1775572709452-upload",
+      "userId": "1775214544577",
+      "filename": "1775572709434-Osnovy-prohramuvannia-1.pdf",
+      "originalname": "Osnovy-prohramuvannia-1.pdf",
+      "mimetype": "application/pdf",
+      "path": "/uploads/1775572709434-Osnovy-prohramuvannia-1.pdf",
+      "createdAt": "2026-04-07T14:38:29.452Z"
     }
   ]
 }

@@ -59,17 +59,18 @@ function Library() {
     }
   }
 
-  // Функція для переходу на сторінку деталей книги
+  // Перехід на сторінку деталей книги (тільки для Google Books)
   function handleBookClick(book) {
     if (book.googleBooksId) {
       navigate(`/book/${book.googleBooksId}`);
     } else {
-      alert("Для цієї книги немає посилання на перегляд");
+      alert("Для цієї книги немає сторінки деталей");
     }
   }
 
-  // Нова функція для читання книги
+  // Читання книги
   async function handleReadBook(book) {
+    // 1. Книга з Google Books
     if (book.googleBooksId) {
       try {
         const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${book.googleBooksId}`);
@@ -84,10 +85,17 @@ function Library() {
         console.error(err);
         alert('Не вдалося отримати посилання для читання');
       }
-    } else if (book.filePath) {
-      // Якщо книга завантажена як EPUB – можна реалізувати внутрішній читач
-      alert('Читання завантажених книг поки не підтримується. Завантажте книгу з Google Books.');
-    } else {
+    }
+    // 2. Завантажена PDF-книга
+    else if (book.filePath && book.type === 'pdf') {
+      window.open(`http://localhost:5000${book.filePath}`, '_blank');
+    }
+    // 3. Інший тип завантаженої книги
+    else if (book.filePath) {
+      alert('Читання цього формату поки не підтримується. Використовуйте PDF.');
+    }
+    // 4. Немає способу
+    else {
       alert('Немає способу прочитати цю книгу');
     }
   }
@@ -129,19 +137,27 @@ function Library() {
             <div className="library-grid">
               {books.map((b) => (
                   <div key={b.id} className="library-card">
-                    {/* Обкладинка клікабельна */}
-                    {b.cover && (
+                    {/* Обкладинка клікабельна тільки для Google Books */}
+                    {b.cover && b.googleBooksId ? (
                         <div onClick={() => handleBookClick(b)} style={{ cursor: "pointer" }}>
                           <img src={b.cover} className="library-cover" alt={b.title} />
                         </div>
+                    ) : (
+                        <div className="library-cover-placeholder">
+                          <span>📖</span>
+                        </div>
                     )}
-                    {/* Назва клікабельна */}
-                    <h3
-                        onClick={() => handleBookClick(b)}
-                        style={{ cursor: "pointer", color: "#007bff", textDecoration: "underline" }}
-                    >
-                      {b.title}
-                    </h3>
+                    {/* Назва клікабельна тільки для Google Books */}
+                    {b.googleBooksId ? (
+                        <h3
+                            onClick={() => handleBookClick(b)}
+                            style={{ cursor: "pointer", color: "#007bff", textDecoration: "underline" }}
+                        >
+                          {b.title}
+                        </h3>
+                    ) : (
+                        <h3>{b.title}</h3>
+                    )}
                     <p>{b.author}</p>
                     <p>{b.pages} стор.</p>
 
@@ -171,7 +187,6 @@ function Library() {
                       >
                         Видалити
                       </button>
-                      {/* НОВА КНОПКА "ЧИТАТИ" */}
                       <button
                           className="btn btn-primary small"
                           onClick={() => handleReadBook(b)}
