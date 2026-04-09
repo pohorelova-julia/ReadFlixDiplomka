@@ -194,7 +194,9 @@
       "currentPage": 0,
       "minutesRead": 10,
       "format": "epub",
-      "updatedAt": "2026-04-07T13:06:48.818Z"
+      "updatedAt": "2026-04-09T07:53:14.740Z",
+      "pagesRead": 0,
+      "totalMinutes": 0
     },
     {
       "id": "1775567494746",
@@ -212,7 +214,7 @@
       "bookId": "vTo6EAAAQBAJ",
       "pagesRead": 100,
       "totalMinutes": 61,
-      "updatedAt": "2026-04-07T15:15:33.689Z"
+      "updatedAt": "2026-04-09T07:53:07.990Z"
     },
     {
       "id": "1775576409367",
@@ -220,7 +222,7 @@
       "bookId": "HHsjAAAAMAAJ",
       "pagesRead": 100,
       "totalMinutes": 98,
-      "updatedAt": "2026-04-07T15:40:09.367Z"
+      "updatedAt": "2026-04-09T07:53:30.031Z"
     },
     {
       "id": "1775576586306",
@@ -229,9 +231,32 @@
       "pagesRead": 2,
       "totalMinutes": 2,
       "updatedAt": "2026-04-07T15:43:11.194Z"
+    },
+    {
+      "id": "1775721002899",
+      "userId": "1775214544577",
+      "bookId": "4j4oEQAAQBAJ",
+      "pagesRead": 0,
+      "totalMinutes": 0,
+      "updatedAt": "2026-04-09T07:53:22.554Z"
+    },
+    {
+      "id": "1775721031352",
+      "userId": "1775214544577",
+      "bookId": "MxgREAAAQBAJ",
+      "pagesRead": 663,
+      "totalMinutes": 0,
+      "updatedAt": "2026-04-09T07:50:31.352Z"
     }
   ],
-  "stats": [],
+  "stats": [
+    {
+      "id": "1775720857872-1775214544577",
+      "userId": "1775214544577",
+      "date": "2026-04-09",
+      "pages": 2293
+    }
+  ],
   "library": [
     {
       "id": "1775480795419",

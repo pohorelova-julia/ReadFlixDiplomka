@@ -14,14 +14,31 @@ function writeDb(data) {
   fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
 }
 
+// Допоміжна функція для оновлення щоденної статистики
+function updateStats(userId, pagesReadToday) {
+  const db = readDb();
+  if (!db.stats) db.stats = [];
+  const today = new Date().toISOString().slice(0, 10);
+  const existing = db.stats.find(s => s.userId === userId && s.date === today);
+  if (existing) {
+    existing.pages += pagesReadToday;
+  } else {
+    db.stats.push({
+      id: Date.now().toString(),
+      userId,
+      date: today,
+      pages: pagesReadToday
+    });
+  }
+  writeDb(db);
+}
+
 // Отримати прогрес для конкретної книги
 router.get("/:bookId", authMiddleware, (req, res) => {
   const db = readDb();
   const progress = db.progress.find(
       (p) => p.userId === req.user.id && p.bookId === req.params.bookId
   );
-
-  // Якщо прогресу немає, повертаємо дефолтний
   const result = progress || {
     bookId: req.params.bookId,
     pagesRead: 0,
@@ -34,7 +51,6 @@ router.get("/:bookId", authMiddleware, (req, res) => {
 // Зберегти / оновити прогрес
 router.post("/", authMiddleware, (req, res) => {
   const { bookId, pagesRead, totalMinutes } = req.body;
-
   if (!bookId) {
     return res.status(400).json({ message: "bookId обов'язковий" });
   }
@@ -50,8 +66,11 @@ router.post("/", authMiddleware, (req, res) => {
   );
 
   const now = new Date().toISOString();
+  let pagesDiff = pagesRead; // якщо запису немає, вважаємо, що всі сторінки прочитані зараз
 
   if (existingIndex !== -1) {
+    const oldPages = db.progress[existingIndex].pagesRead || 0;
+    pagesDiff = Math.max(0, pagesRead - oldPages);
     // Оновлюємо існуючий запис
     db.progress[existingIndex].pagesRead = Math.max(0, pagesRead);
     db.progress[existingIndex].totalMinutes = Math.max(0, totalMinutes);
@@ -69,6 +88,12 @@ router.post("/", authMiddleware, (req, res) => {
   }
 
   writeDb(db);
+
+  // Якщо є нові сторінки – оновлюємо щоденну статистику
+  if (pagesDiff > 0) {
+    updateStats(req.user.id, pagesDiff);
+  }
+
   res.json({ success: true });
 });
 
