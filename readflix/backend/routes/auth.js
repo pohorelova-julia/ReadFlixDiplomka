@@ -3,6 +3,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const fs = require("fs");
 const path = require("path");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 const dbPath = path.join(__dirname, "../data/db.json");
@@ -15,6 +16,7 @@ function writeDb(data) {
   fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
 }
 
+// Реєстрація
 router.post("/register", async (req, res) => {
   const { name, email, password } = req.body;
 
@@ -25,7 +27,7 @@ router.post("/register", async (req, res) => {
   const db = readDb();
 
   const existingUser = db.users.find(
-    (u) => u.email.toLowerCase() === email.toLowerCase()
+      (u) => u.email.toLowerCase() === email.toLowerCase()
   );
 
   if (existingUser) {
@@ -46,9 +48,9 @@ router.post("/register", async (req, res) => {
   writeDb(db);
 
   const token = jwt.sign(
-    { id: user.id, email: user.email, name: user.name },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
+      { id: user.id, email: user.email, name: user.name },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
   );
 
   res.json({
@@ -56,17 +58,19 @@ router.post("/register", async (req, res) => {
     user: {
       id: user.id,
       name: user.name,
-      email: user.email
+      email: user.email,
+      createdAt: user.createdAt
     }
   });
 });
 
+// Логін
 router.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
   const db = readDb();
   const user = db.users.find(
-    (u) => u.email.toLowerCase() === email.toLowerCase()
+      (u) => u.email.toLowerCase() === email.toLowerCase()
   );
 
   if (!user) {
@@ -80,9 +84,9 @@ router.post("/login", async (req, res) => {
   }
 
   const token = jwt.sign(
-    { id: user.id, email: user.email, name: user.name },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
+      { id: user.id, email: user.email, name: user.name },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
   );
 
   res.json({
@@ -90,8 +94,22 @@ router.post("/login", async (req, res) => {
     user: {
       id: user.id,
       name: user.name,
-      email: user.email
+      email: user.email,
+      createdAt: user.createdAt
     }
+  });
+});
+
+// Отримання даних поточного користувача (для оновлення профілю)
+router.get("/me", authMiddleware, (req, res) => {
+  const db = readDb();
+  const user = db.users.find(u => u.id === req.user.id);
+  if (!user) return res.status(404).json({ message: "User not found" });
+  res.json({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    createdAt: user.createdAt
   });
 });
 

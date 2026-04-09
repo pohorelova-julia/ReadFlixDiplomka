@@ -2,11 +2,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import ProgressChart from "../components/ProgressChart";
 import AchievementBadge from "../components/AchievementBadge";
 import ReminderCard from "../components/ReminderCard";
 
 function Profile() {
+  const { user, login } = useAuth();
   const [stats, setStats] = useState([]);
   const [achievementData, setAchievementData] = useState({
     achievements: [],
@@ -19,32 +21,69 @@ function Profile() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loadingAuth, setLoadingAuth] = useState(true);
 
-  // Локальна статистика книг
   const [bookCounts, setBookCounts] = useState({
     completed: 0,
     in_progress: 0,
     planned: 0,
   });
 
-  // Загальна кількість прочитаних сторінок (розраховується з бібліотеки)
   const [totalPagesRead, setTotalPagesRead] = useState(0);
   const [completedPagesRead, setCompletedPagesRead] = useState(0);
+  const [daysRegistered, setDaysRegistered] = useState(0);
+  const [computedStreak, setComputedStreak] = useState(0);
 
-  // Перевірка токена
   useEffect(() => {
     const token = localStorage.getItem("token");
     setIsAuthenticated(!!token);
     setLoadingAuth(false);
   }, []);
 
-  // Завантаження даних
   useEffect(() => {
     if (isAuthenticated) {
       load();
     }
   }, [isAuthenticated]);
 
-  // Функція для обчислення загальної кількості прочитаних сторінок
+  const getDaysSinceRegistration = (createdAt) => {
+    if (!createdAt) return 0;
+    const registrationDate = new Date(createdAt);
+    const today = new Date();
+    registrationDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    const diffTime = today - registrationDate;
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  };
+
+  const calculateStreak = (stats) => {
+    if (!stats || stats.length === 0) return 0;
+    const activeDates = new Set();
+    stats.forEach(stat => {
+      if (stat.pages > 0) activeDates.add(stat.date);
+    });
+    if (activeDates.size === 0) return 0;
+
+    const sortedDates = Array.from(activeDates).sort().reverse();
+    let streak = 0;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = today.toISOString().split('T')[0];
+    let currentDate = new Date(today);
+    if (!activeDates.has(todayStr)) {
+      currentDate.setDate(currentDate.getDate() - 1);
+    }
+    while (true) {
+      const dateStr = currentDate.toISOString().split('T')[0];
+      if (activeDates.has(dateStr)) {
+        streak++;
+        currentDate.setDate(currentDate.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  };
+
   const calculateTotalPagesRead = (library, progressMap) => {
     return library.reduce((total, book) => {
       const bookId = book.googleBooksId || book.id;
@@ -54,7 +93,6 @@ function Profile() {
     }, 0);
   };
 
-  // Функція для обчислення сторінок, прочитаних у завершених книгах
   const calculateCompletedPagesRead = (library, progressMap) => {
     return library.reduce((total, book) => {
       const status = book.status || "in_progress";
@@ -68,10 +106,7 @@ function Profile() {
 
   async function load() {
     try {
-      // Отримуємо бібліотеку та всі прогрес одночасно
       const library = await apiFetch("/library");
-
-      // Отримуємо прогрес для кожної книги (можна паралельно)
       const progressMap = {};
       await Promise.all(
           library.map(async (book) => {
@@ -79,21 +114,17 @@ function Profile() {
             try {
               const progress = await apiFetch(`/progress/${bookId}`);
               progressMap[bookId] = progress;
-            } catch (err) {
-              // Якщо прогресу немає – ігноруємо
+            } catch {
               progressMap[bookId] = { pagesRead: 0, totalMinutes: 0 };
             }
           })
       );
 
-      // Обчислюємо статистику
       const totalPages = calculateTotalPagesRead(library, progressMap);
       const completedPages = calculateCompletedPagesRead(library, progressMap);
-
       setTotalPagesRead(totalPages);
       setCompletedPagesRead(completedPages);
 
-      // Підрахунок книг за статусами
       const counts = { completed: 0, in_progress: 0, planned: 0 };
       library.forEach((book) => {
         const status = book.status || "in_progress";
@@ -101,7 +132,6 @@ function Profile() {
       });
       setBookCounts(counts);
 
-      // Інші дані (статистика, досягнення, нагадування)
       const [s, a, r] = await Promise.all([
         apiFetch("/stats"),
         apiFetch("/achievements"),
@@ -110,6 +140,31 @@ function Profile() {
       setStats(s);
       setAchievementData(a);
       setReminders(r);
+
+      const streak = calculateStreak(s);
+      setComputedStreak(streak);
+
+      // Отримуємо createdAt
+      let createdAt = user?.createdAt;
+      if (!createdAt) {
+        try {
+          const profile = await apiFetch("/auth/me");
+          createdAt = profile.createdAt;
+          // Оновлюємо контекст, якщо createdAt прийшов
+          if (login && profile) {
+            const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+            const updatedUser = { ...currentUser, createdAt: profile.createdAt };
+            localStorage.setItem("user", JSON.stringify(updatedUser));
+            login({ token: localStorage.getItem("token"), user: updatedUser });
+          }
+        } catch (err) {
+          console.warn("Не вдалося отримати дату реєстрації", err);
+        }
+      }
+      if (createdAt) {
+        const days = getDaysSinceRegistration(createdAt);
+        setDaysRegistered(days);
+      }
     } catch (err) {
       console.error(err);
       if (err.status === 401) {
@@ -163,7 +218,6 @@ function Profile() {
       <div className="page">
         <h1>Профіль</h1>
 
-        {/* Основна статистика (від бекенду) */}
         <div className="profile-stats">
           <div className="stat-box">
             <span>Прочитано сторінок (всього): </span>
@@ -174,20 +228,22 @@ function Profile() {
             <strong>{achievementData.level}</strong>
           </div>
           <div className="stat-box">
-            <span>Серія днів </span>
-            <strong>{achievementData.streak} дн.</strong>
+            <span>Серія днів (читання) </span>
+            <strong>{computedStreak} дн.</strong>
           </div>
         </div>
 
-        {/* Додаткова статистика по сторінках у завершених книгах */}
         <div className="profile-stats" style={{ marginBottom: "1rem" }}>
+          <div className="stat-box">
+            <span>Днів з реєстрації: </span>
+            <strong>{daysRegistered}</strong>
+          </div>
           <div className="stat-box">
             <span>Сторінок у прочитаних книгах: </span>
             <strong>{completedPagesRead}</strong>
           </div>
         </div>
 
-        {/* Статистика кількості книг за статусами */}
         <div className="profile-stats" style={{ marginBottom: "2rem" }}>
           <div className="stat-box">
             <span>Прочитано книг </span>
