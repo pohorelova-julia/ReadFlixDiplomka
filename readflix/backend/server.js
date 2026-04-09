@@ -15,6 +15,7 @@ const achievementsRoutes = require("./routes/achievements");
 const remindersRoutes = require("./routes/reminders");
 const uploadsRoutes = require("./routes/uploads");
 const recommendationsRoutes = require("./routes/recommendations");
+const { startReminderScheduler } = require('./scheduler');
 
 const app = express();
 
@@ -38,7 +39,8 @@ app.use("/api/uploads", uploadsRoutes);
 app.use("/api/recommendations", recommendationsRoutes);
 
 const PORT = process.env.PORT || 5000;
-
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
+  startReminderScheduler(); // запускаємо планувальник
+  console.log('Reminder scheduler started');
 });
