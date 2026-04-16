@@ -238,9 +238,9 @@
       "id": "1775721002899",
       "userId": "1775214544577",
       "bookId": "4j4oEQAAQBAJ",
-      "pagesRead": 10,
+      "pagesRead": 467,
       "totalMinutes": 15,
-      "updatedAt": "2026-04-16T09:13:53.192Z"
+      "updatedAt": "2026-04-16T12:48:37.025Z"
     },
     {
       "id": "1775721031352",
@@ -270,7 +270,7 @@
       "id": "1776330778081",
       "userId": "1775214544577",
       "date": "2026-04-16",
-      "pages": 10
+      "pages": 467
     }
   ],
   "library": [
@@ -545,16 +545,6 @@
       "lastSent": null
     },
     {
-      "id": "1775750143927",
-      "userId": "1775214544577",
-      "userEmail": "yuliia.i.pohorelova@ukd.edu.ua",
-      "userName": "loxx",
-      "time": "18:56",
-      "label": "Щоденне читання",
-      "createdAt": "2026-04-09T15:55:43.927Z",
-      "lastSent": "2026-04-09T15:56:03.027Z"
-    },
-    {
       "id": "1776330922766",
       "userId": "1775214544577",
       "userEmail": "yuliia.i.pohorelova@ukd.edu.ua",
@@ -661,6 +651,23 @@
       "parentId": "1776332398724",
       "createdAt": "2026-04-16T11:34:25.145Z",
       "updatedAt": null
+    }
+  ],
+  "friendRequests": [
+    {
+      "id": "1776343423790",
+      "fromUserId": "1775214544577",
+      "toUserId": "1776332324713",
+      "status": "accepted",
+      "createdAt": "2026-04-16T12:43:43.790Z"
+    }
+  ],
+  "friendships": [
+    {
+      "id": "1776343445278",
+      "userId": "1775214544577",
+      "friendId": "1776332324713",
+      "createdAt": "2026-04-16T12:44:05.278Z"
     }
   ]
 }

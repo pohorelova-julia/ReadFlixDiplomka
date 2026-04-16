@@ -17,6 +17,7 @@ const uploadsRoutes = require("./routes/uploads");
 const recommendationsRoutes = require("./routes/recommendations");
 const commentsRoutes = require("./routes/comments");
 const usersRoutes = require("./routes/users");
+const friendsRoutes = require("./routes/friends");
 const { startReminderScheduler } = require('./scheduler');
 
 const app = express();
@@ -41,6 +42,8 @@ app.use("/api/uploads", uploadsRoutes);
 app.use("/api/recommendations", recommendationsRoutes);
 app.use("/api/comments", commentsRoutes);
 app.use("/api/users", usersRoutes);
+app.use("/api/friends", friendsRoutes);
+
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
