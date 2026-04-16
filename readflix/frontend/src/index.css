@@ -81,8 +81,8 @@ body {
   align-items: center;
   padding: 0 60px;
   background:
-    linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.65) 45%, rgba(0,0,0,0.2) 100%),
-    url("https://images.unsplash.com/photo-1526243741027-444d633d7365?auto=format&fit=crop&w=1400&q=80") center/cover;
+          linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.65) 45%, rgba(0,0,0,0.2) 100%),
+          url("https://images.unsplash.com/photo-1526243741027-444d633d7365?auto=format&fit=crop&w=1400&q=80") center/cover;
 }
 
 .hero-content {
@@ -178,6 +178,7 @@ body {
   margin: 4px 0 0 0;
 }
 
+/* ===== Сторінка книги ===== */
 .book-page {
   padding: 40px 60px;
 }
@@ -188,9 +189,22 @@ body {
   gap: 32px;
 }
 
+/* Ліва колонка: обкладинка + статистика */
+.book-page-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* невеликий відступ між обкладинкою і статистикою */
+}
+
 .book-page-cover {
   width: 100%;
   border-radius: 10px;
+}
+
+/* Статистика в лівій колонці — компактна, без зайвих зовнішніх відступів */
+.book-page-left .book-library-stats {
+  margin: 0;
+  padding: 1rem;
 }
 
 .book-authors {
@@ -215,6 +229,70 @@ body {
   line-height: 1.7;
 }
 
+/* Блок прогресу на сторінці книги */
+.progress-stats {
+  margin: 24px 0;
+  padding: 20px;
+  background: #1a1a1a;
+  border-radius: 12px;
+  border: 1px solid #333;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.9rem;
+  color: #aaa;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #e50914;
+}
+
+.progress-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.progress-form label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ddd;
+}
+
+.progress-form input {
+  padding: 8px 12px;
+  background: #2c2c2c;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: white;
+  width: 100px;
+}
+
+/* Коментарі — на всю ширину */
+.comments-section {
+  grid-column: 1 / -1;
+  margin-top: 2rem;
+  border-top: 1px solid #333;
+  padding-top: 2rem;
+}
+
+/* ===== Читалка ===== */
 .reader-page {
   padding: 20px;
 }
@@ -277,6 +355,7 @@ body {
   margin-top: 0;
 }
 
+/* ===== Бібліотека ===== */
 .library-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, 200px);
@@ -322,16 +401,6 @@ body {
   color: #aaa;
 }
 
-@media (max-width: 900px) {
-  .book-page-content,
-  .reader-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .hero h1 {
-    font-size: 34px;
-  }
-}
 /* ===== Модальне вікно ===== */
 .modal-overlay {
   position: fixed;
@@ -450,6 +519,17 @@ body {
   color: #aaa;
 }
 
+.library-card p:first-of-type {
+  font-weight: bold;
+  color: #ddd;
+}
+
+.library-card p:has(> span) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 /* ===== Кнопки в бібліотеці ===== */
 .library-controls .btn {
   flex: 1;
@@ -475,41 +555,7 @@ body {
   margin-top: 28px;
 }
 
-/* ===== Адаптивність модалки ===== */
-@media (max-width: 600px) {
-  .modal-content {
-    padding: 1.2rem;
-  }
-  .modal-buttons {
-    flex-direction: column;
-  }
-  .modal-buttons .btn {
-    width: 100%;
-  }
-}
-.library-card p {
-  margin: 4px 0;
-  font-size: 0.85rem;
-  color: #aaa;
-}
-/* або підкреслити важливість */
-.library-card p:first-of-type {
-  font-weight: bold;
-  color: #ddd;
-}
-.library-card p:has(> span) { /* для іконки часу */
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
 /* ===== Коментарі ===== */
-.comments-section {
-  grid-column: 1 / -1; /* розтягнути на всю ширину */
-  margin-top: 3rem;
-  border-top: 1px solid #333;
-  padding-top: 2rem;
-}
-
 .comment-item {
   margin-bottom: 1.5rem;
   padding: 1rem;
@@ -610,12 +656,161 @@ body {
   margin-top: 1rem;
 }
 
-/* Адаптивність */
+/* ===== Статистика книги в бібліотеках ===== */
+.book-library-stats {
+  background: #0f0f0f;              /* глибокий чорний */
+  border-radius: 8px;
+  padding: 1.25rem;
+  border: 1px solid #2a2a2a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.stats-total {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  color: #e0e0e0;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.stats-total strong {
+  color: #e50914;                   /* червоний акцент на числі */
+  font-weight: 700;
+}
+.stats-bar {
+  display: flex;
+  height: 20px;
+  background: #1e1e1e;              /* темно-сірий фон бару */
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+}
+
+.stats-bar-segment {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+/* Читають — яскраво-червоний */
+.stats-bar-segment.in-progress {
+  background: #e50914;
+}
+
+/* Прочитано — темно-червоний */
+.stats-bar-segment.completed {
+  background: #9e0b0f;
+}
+
+/* У планах — майже чорний з червонуватим відтінком */
+.stats-bar-segment.planned {
+  background: #3a1a1a;
+}
+
+.stats-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #ccc;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+.legend-color.in-progress {
+  background: #e50914;
+}
+
+.legend-color.completed {
+  background: #9e0b0f;
+}
+
+.legend-color.planned {
+  background: #3a1a1a;
+}
+
+.legend-value {
+  margin-left: auto;
+  color: #b0b0b0;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+/* ===== Адаптивність ===== */
+@media (max-width: 900px) {
+  .book-page-content,
+  .reader-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .book-page-left {
+    order: -1;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 600px) {
+  .page {
+    padding: 20px;
+  }
+
+  .navbar {
+    padding: 15px 20px;
+  }
+
+  .hero {
+    padding: 0 20px;
+    min-height: 350px;
+  }
+
+  .search-section,
+  .row-section {
+    padding: 20px;
+  }
+
+  .book-page {
+    padding: 20px;
+  }
+
+  .modal-content {
+    padding: 1.2rem;
+  }
+
+  .modal-buttons {
+    flex-direction: column;
+  }
+
+  .modal-buttons .btn {
+    width: 100%;
+  }
+
   .comment-item {
     padding: 0.75rem;
   }
+
   .comment-header {
     gap: 0.5rem;
+  }
+
+  .book-library-stats {
+    padding: 1rem;
   }
 }

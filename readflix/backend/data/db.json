@@ -247,6 +247,14 @@
       "pagesRead": 663,
       "totalMinutes": 0,
       "updatedAt": "2026-04-09T07:50:31.352Z"
+    },
+    {
+      "id": "1776336359604",
+      "userId": "1775214544577",
+      "bookId": "Yl-0EAAAQBAJ",
+      "pagesRead": 0,
+      "totalMinutes": 0,
+      "updatedAt": "2026-04-16T10:45:59.604Z"
     }
   ],
   "stats": [
@@ -480,21 +488,47 @@
       "progress": 0,
       "cover": "http://books.google.com/books/content?id=Yl-0EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
       "googleBooksId": "Yl-0EAAAQBAJ",
-      "status": "in_progress",
+      "status": "completed",
       "createdAt": "2026-04-16T09:41:14.846Z"
     },
     {
-      "id": "1776332548749",
+      "id": "1776336227037",
       "userId": "1776332324713",
       "title": "Bestsellers",
       "author": "Ivan King",
-      "pages": 0,
+      "pages": 32,
       "type": "online",
       "progress": 0,
-      "cover": "http://books.google.com/books/content?id=WcjTDQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "cover": "http://books.google.com/books/publisher/content?id=WcjTDQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE72w6gVtMB3TXbH2LSzNDs9V_8ghMIDJHrjJYHwXRs8Qor5hlg7d17df6z-kDgciob2fC1YTPOQgbct9lnWJ8NWILBbltVyM_7WwzQHteIFtMR9F4ueRBdnPQJmMlOFw9Gmylo43&source=gbs_api",
       "googleBooksId": "WcjTDQAAQBAJ",
       "status": "in_progress",
-      "createdAt": "2026-04-16T09:42:28.749Z"
+      "createdAt": "2026-04-16T10:43:47.037Z"
+    },
+    {
+      "id": "1776336241312",
+      "userId": "1775214544577",
+      "title": "Fantasy",
+      "author": "Adam Roberts",
+      "pages": 297,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/content?id=78I4EQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "78I4EQAAQBAJ",
+      "status": "in_progress",
+      "createdAt": "2026-04-16T10:44:01.312Z"
+    },
+    {
+      "id": "1776336325579",
+      "userId": "1775214544577",
+      "title": "Всі мої ключі і Ґайя. Книга перша",
+      "author": "Матолінець Наталія",
+      "pages": 416,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/publisher/content?id=Yl-0EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE72ZjecmudWG-hA4XN2kiXO-lEMjh9NGfvYT6OPjBpzhq3SlhMUB9A9WVGXqNjsLnHulGNJEuMkqp68ysTeQ3khepVgnvo9BD2U7pzt8GXlnx1RFeRMFFdWGSInOsXlCekZ0XRqF&source=gbs_api",
+      "googleBooksId": "Yl-0EAAAQBAJ",
+      "status": "in_progress",
+      "createdAt": "2026-04-16T10:45:25.579Z"
     }
   ],
   "reminders": [

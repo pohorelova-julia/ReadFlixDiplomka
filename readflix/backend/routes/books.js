@@ -1,5 +1,13 @@
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
 const router = express.Router();
+
+const dbPath = path.join(__dirname, "../data/db.json");
+
+function readDB() {
+  return JSON.parse(fs.readFileSync(dbPath, "utf-8"));
+}
 
 function mapBook(item) {
   return {
@@ -21,10 +29,8 @@ function mapBook(item) {
 
 // Основний маршрут для українських книг
 router.get("/ukrainian", async (req, res) => {
-  // Можна змінити пошуковий запит на будь-який інший
   const searchQuery = req.query.q || "сучасна українська проза";
   try {
-    // Додаємо фільтр за темою "fiction" (художня література)
     const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(searchQuery)}+subject:fiction&langRestrict=uk&maxResults=30`;
     const response = await fetch(url);
     const data = await response.json();
@@ -33,10 +39,8 @@ router.get("/ukrainian", async (req, res) => {
       return res.status(404).json([]);
     }
 
-    // Фільтруємо книги, щоб прибрати підручники та довідники
     const filteredBooks = data.items.filter(item => {
       const categories = item.volumeInfo?.categories || [];
-      // Залишаємо тільки явно художні категорії
       return categories.some(cat =>
           cat.toLowerCase().includes("fiction") ||
           cat.toLowerCase().includes("novel") ||
@@ -49,9 +53,8 @@ router.get("/ukrainian", async (req, res) => {
       );
     });
 
-    // Якщо після фільтрації нічого не залишилось – беремо всі
     const booksToMap = filteredBooks.length ? filteredBooks : data.items;
-    const books = booksToMap.slice(0, 20).map(mapBook); // не більше 20 книг
+    const books = booksToMap.slice(0, 20).map(mapBook);
     res.json(books);
   } catch (error) {
     console.error("Помилка при отриманні українських книг:", error);
@@ -84,6 +87,32 @@ router.get("/:id", async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: "Помилка завантаження книги" });
   }
+});
+
+// НОВИЙ МАРШРУТ – статистика книги за статусами
+router.get("/:id/library-stats", (req, res) => {
+  const bookId = req.params.id;
+  const db = readDB();
+  const library = db.library || [];
+
+  const stats = {
+    total: 0,
+    in_progress: 0,
+    completed: 0,
+    planned: 0
+  };
+
+  library.forEach(entry => {
+    if (entry.googleBooksId === bookId) {
+      stats.total++;
+      const status = entry.status || "in_progress";
+      if (status === "in_progress") stats.in_progress++;
+      else if (status === "completed") stats.completed++;
+      else if (status === "planned") stats.planned++;
+    }
+  });
+
+  res.json(stats);
 });
 
 module.exports = router;

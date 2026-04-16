@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
-import CommentsSection from "../components/CommentsSection";
+import BookLibraryStats from "../components/BookLibraryStats";
 
 function BookPage() {
     const { id } = useParams();
@@ -14,6 +14,7 @@ function BookPage() {
     const [minutesInput, setMinutesInput] = useState("");
     const [savingProgress, setSavingProgress] = useState(false);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [statsKey, setStatsKey] = useState(0); // для оновлення статистики після додавання
 
     // Перевірка авторизації
     useEffect(() => {
@@ -87,6 +88,7 @@ function BookPage() {
                 }),
             });
             alert(`Книга "${book.title}" додана до вашої бібліотеки!`);
+            setStatsKey(prev => prev + 1); // оновлюємо статистику
         } catch (err) {
             if (err.status === 409) {
                 alert("Ця книга вже є у вашій бібліотеці");
@@ -188,7 +190,13 @@ function BookPage() {
     return (
         <div className="book-page">
             <div className="book-page-content">
-                <img src={book.image} alt={book.title} className="book-page-cover" />
+                {/* Ліва колонка: обкладинка + статистика */}
+                <div className="book-page-left">
+                    <img src={book.image} alt={book.title} className="book-page-cover" />
+                    <BookLibraryStats bookId={id} key={statsKey} />
+                </div>
+
+                {/* Права колонка: інформація про книгу */}
                 <div className="book-page-info">
                     <p className="hero-label">КНИГА</p>
                     <h1>{book.title}</h1>
@@ -270,9 +278,6 @@ function BookPage() {
                         </button>
                     </div>
                 </div>
-
-                {/* Секція коментарів */}
-                <CommentsSection bookId={id} />
             </div>
         </div>
     );
