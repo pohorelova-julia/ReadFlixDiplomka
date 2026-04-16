@@ -90,7 +90,7 @@ function AddBookModal({ close, refresh }) {
     return (
         <div className="modal-overlay" onClick={close}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                <h2>Додати власну книгу (PDF)</h2>
+                <h2>Додати власну книгу</h2>
                 <form onSubmit={handleSubmit}>
                     <label>
                         Назва книги *
@@ -118,7 +118,7 @@ function AddBookModal({ close, refresh }) {
                     </label>
 
                     <label>
-                        PDF файл *
+                        PDF/EPUB файл *
                         <input type="file" accept="application/pdf" onChange={handleFileChange} required />
                     </label>
 

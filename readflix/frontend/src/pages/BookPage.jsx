@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
+import CommentsSection from "../components/CommentsSection";
 
 function BookPage() {
     const { id } = useParams();
@@ -267,9 +268,11 @@ function BookPage() {
                         >
                             {adding ? "Додається..." : "Додати до бібліотеки"}
                         </button>
-                        {/* Кнопка Preview видалена */}
                     </div>
                 </div>
+
+                {/* Секція коментарів */}
+                <CommentsSection bookId={id} />
             </div>
         </div>
     );

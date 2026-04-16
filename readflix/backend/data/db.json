@@ -15,11 +15,11 @@
       "createdAt": "2026-03-03T11:09:04.577Z"
     },
     {
-      "id": "1775748835694",
-      "name": "alina",
+      "id": "1776332324713",
+      "name": "Аліна",
       "email": "alinatelf@gmail.com",
-      "password": "$2a$10$aUPi1P42YuLMRBsGMRn6ierujzzikD4rhsK1WD7nVgHU78Nn8ItOm",
-      "createdAt": "2026-04-09T15:33:55.694Z"
+      "password": "$2a$10$WVPIeLUYdBjnUwSZGbwuUO6QJs6okpjOuH7LKRxy/.bES4J1DFSXu",
+      "createdAt": "2026-04-16T09:38:44.713Z"
     }
   ],
   "notes": [
@@ -236,9 +236,9 @@
       "id": "1775721002899",
       "userId": "1775214544577",
       "bookId": "4j4oEQAAQBAJ",
-      "pagesRead": 0,
-      "totalMinutes": 0,
-      "updatedAt": "2026-04-09T07:53:22.554Z"
+      "pagesRead": 10,
+      "totalMinutes": 15,
+      "updatedAt": "2026-04-16T09:13:53.192Z"
     },
     {
       "id": "1775721031352",
@@ -255,6 +255,12 @@
       "userId": "1775214544577",
       "date": "2026-04-09",
       "pages": 2293
+    },
+    {
+      "id": "1776330778081",
+      "userId": "1775214544577",
+      "date": "2026-04-16",
+      "pages": 10
     }
   ],
   "library": [
@@ -463,6 +469,32 @@
       "cover": "http://books.google.com/books/publisher/content?id=MxgREAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE70E52oGU6BFnfODhRORft2pSwCh7e8DZRVwFgdJ_9Hjd-ITBeAQahWvspzf42wpH5MGamLuzq1rotgunc9BPI6RVOvJgyUlXTDTvUNmzuW8d3J-suMutvsCQBc4Vp9IDkyuar8l&source=gbs_api",
       "googleBooksId": "MxgREAAAQBAJ",
       "createdAt": "2026-04-07T15:56:41.795Z"
+    },
+    {
+      "id": "1776332474846",
+      "userId": "1776332324713",
+      "title": "Всі мої ключі і Ґайя. Книга перша",
+      "author": "Матолінець Наталія",
+      "pages": 418,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/content?id=Yl-0EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "Yl-0EAAAQBAJ",
+      "status": "in_progress",
+      "createdAt": "2026-04-16T09:41:14.846Z"
+    },
+    {
+      "id": "1776332548749",
+      "userId": "1776332324713",
+      "title": "Bestsellers",
+      "author": "Ivan King",
+      "pages": 0,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/content?id=WcjTDQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "WcjTDQAAQBAJ",
+      "status": "in_progress",
+      "createdAt": "2026-04-16T09:42:28.749Z"
     }
   ],
   "reminders": [
@@ -485,6 +517,16 @@
       "label": "Щоденне читання",
       "createdAt": "2026-04-09T15:55:43.927Z",
       "lastSent": "2026-04-09T15:56:03.027Z"
+    },
+    {
+      "id": "1776330922766",
+      "userId": "1775214544577",
+      "userEmail": "yuliia.i.pohorelova@ukd.edu.ua",
+      "userName": "loxx",
+      "time": "12:16",
+      "label": "Щоденне читання",
+      "createdAt": "2026-04-16T09:15:22.766Z",
+      "lastSent": "2026-04-16T09:16:01.590Z"
     }
   ],
   "uploads": [
@@ -532,6 +574,40 @@
       "mimetype": "image/png",
       "path": "/uploads/1775573629703-ÐÐ½ÑÐ¼Ð¾Ðº_ÐµÐºÑÐ°Ð½Ð°_2026-04-07_175255.png",
       "createdAt": "2026-04-07T14:53:49.707Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": "1776332239071",
+      "bookId": "Si6JL8UNhu8C",
+      "userId": "1775214544577",
+      "text": "Цікава!",
+      "parentId": null,
+      "createdAt": "2026-04-16T09:37:19.071Z"
+    },
+    {
+      "id": "1776332354833",
+      "bookId": "Yl-0EAAAQBAJ",
+      "userId": "1776332324713",
+      "text": "Нормально",
+      "parentId": null,
+      "createdAt": "2026-04-16T09:39:14.834Z"
+    },
+    {
+      "id": "1776332398724",
+      "bookId": "Yl-0EAAAQBAJ",
+      "userId": "1775214544577",
+      "text": "Ти лох",
+      "parentId": "1776332354833",
+      "createdAt": "2026-04-16T09:39:58.724Z"
+    },
+    {
+      "id": "1776332492539",
+      "bookId": "Yl-0EAAAQBAJ",
+      "userId": "1776332324713",
+      "text": "Ти сам лох, лох",
+      "parentId": "1776332398724",
+      "createdAt": "2026-04-16T09:41:32.539Z"
     }
   ]
 }
