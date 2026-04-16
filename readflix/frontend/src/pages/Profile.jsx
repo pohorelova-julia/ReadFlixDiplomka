@@ -32,9 +32,15 @@ function Profile() {
   const [daysRegistered, setDaysRegistered] = useState(0);
   const [computedStreak, setComputedStreak] = useState(0);
 
-  // Стан для налаштувань приватності
+  // Приватність
   const [isProfilePublic, setIsProfilePublic] = useState(true);
   const [updatingPrivacy, setUpdatingPrivacy] = useState(false);
+
+  // Аватар
+  const [avatar, setAvatar] = useState(null);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -48,6 +54,19 @@ function Profile() {
       loadPrivacySettings();
     }
   }, [isAuthenticated]);
+
+  // Завантажити аватар з контексту або з API
+  useEffect(() => {
+    if (user?.avatar) {
+      setAvatar(user.avatar);
+    } else if (isAuthenticated) {
+      apiFetch("/auth/me")
+          .then(data => {
+            if (data.avatar) setAvatar(data.avatar);
+          })
+          .catch(console.error);
+    }
+  }, [user, isAuthenticated]);
 
   const getDaysSinceRegistration = (createdAt) => {
     if (!createdAt) return 0;
@@ -112,6 +131,7 @@ function Profile() {
     try {
       const data = await apiFetch("/auth/me");
       setIsProfilePublic(data.isProfilePublic !== false);
+      if (data.avatar) setAvatar(data.avatar);
     } catch (err) {
       console.error("Не вдалося завантажити налаштування приватності", err);
     }
@@ -126,7 +146,6 @@ function Profile() {
         body: JSON.stringify({ isProfilePublic: newValue }),
       });
       setIsProfilePublic(newValue);
-      // Оновлюємо дані в localStorage
       const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
       currentUser.isProfilePublic = newValue;
       localStorage.setItem("user", JSON.stringify(currentUser));
@@ -229,6 +248,58 @@ function Profile() {
     }
   }
 
+  // Завантаження аватара
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const uploadAvatar = async () => {
+    if (!avatarFile) return;
+    setUploadingAvatar(true);
+    const formData = new FormData();
+    formData.append("avatar", avatarFile);
+    try {
+      const res = await apiFetch("/avatar", {
+        method: "POST",
+        body: formData,
+        headers: {}, // без Content-Type
+      });
+      setAvatar(res.avatar);
+      // Оновити контекст
+      if (user) {
+        const updatedUser = { ...user, avatar: res.avatar };
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+        login({ token: localStorage.getItem("token"), user: updatedUser });
+      }
+      setAvatarFile(null);
+      setAvatarPreview(null);
+    } catch (err) {
+      console.error(err);
+      alert("Помилка завантаження аватара");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const deleteAvatar = async () => {
+    if (!window.confirm("Видалити аватар?")) return;
+    try {
+      await apiFetch("/avatar", { method: "DELETE" });
+      setAvatar(null);
+      if (user) {
+        const updatedUser = { ...user, avatar: null };
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+        login({ token: localStorage.getItem("token"), user: updatedUser });
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Помилка видалення аватара");
+    }
+  };
+
   if (loadingAuth) {
     return <div className="page">Завантаження...</div>;
   }
@@ -249,6 +320,42 @@ function Profile() {
   return (
       <div className="page">
         <h1>Профіль</h1>
+
+        {/* Аватар */}
+        <div className="profile-avatar-section">
+          <div className="avatar-container">
+            {avatarPreview ? (
+                <img src={avatarPreview} alt="Preview" className="profile-avatar" />
+            ) : avatar ? (
+                <img src={avatar} alt={user?.name} className="profile-avatar" />
+            ) : (
+                <div className="profile-avatar-placeholder">
+                  {user?.name?.charAt(0).toUpperCase() || "?"}
+                </div>
+            )}
+          </div>
+          <div className="avatar-controls">
+            <label className="btn btn-outline">
+              Обрати файл
+              <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  style={{ display: "none" }}
+              />
+            </label>
+            {avatarFile && (
+                <button className="btn btn-primary" onClick={uploadAvatar} disabled={uploadingAvatar}>
+                  {uploadingAvatar ? "Завантаження..." : "Зберегти"}
+                </button>
+            )}
+            {avatar && !avatarFile && (
+                <button className="btn btn-outline" onClick={deleteAvatar}>
+                  Видалити
+                </button>
+            )}
+          </div>
+        </div>
 
         {/* Налаштування приватності */}
         <div className="profile-settings" style={{ marginBottom: "1.5rem", background: "#1a1a1a", padding: "1rem", borderRadius: "8px" }}>

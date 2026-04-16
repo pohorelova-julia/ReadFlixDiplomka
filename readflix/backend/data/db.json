@@ -13,7 +13,8 @@
       "email": "yuliia.i.pohorelova@ukd.edu.ua",
       "password": "$2a$10$IT1VaOA9KUP2i.TuHpkkOOeSDxvQyJR3k58OyZoNbNiUs6bPyUUAC",
       "createdAt": "2026-03-03T11:09:04.577Z",
-      "isProfilePublic": false
+      "isProfilePublic": true,
+      "avatar": "/uploads/avatars/avatar-1776346126245-977062543.png"
     },
     {
       "id": "1776332324713",

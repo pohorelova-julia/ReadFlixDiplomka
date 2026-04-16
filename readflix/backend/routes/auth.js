@@ -42,7 +42,8 @@ router.post("/register", async (req, res) => {
     email,
     password: hashedPassword,
     createdAt: new Date().toISOString(),
-    isProfilePublic: true   // <-- за замовчуванням профіль відкритий
+    isProfilePublic: true,   // за замовчуванням профіль відкритий
+    avatar: null
   };
 
   db.users.push(user);
@@ -61,7 +62,8 @@ router.post("/register", async (req, res) => {
       name: user.name,
       email: user.email,
       createdAt: user.createdAt,
-      isProfilePublic: user.isProfilePublic
+      isProfilePublic: user.isProfilePublic,
+      avatar: user.avatar
     }
   });
 });
@@ -98,12 +100,13 @@ router.post("/login", async (req, res) => {
       name: user.name,
       email: user.email,
       createdAt: user.createdAt,
-      isProfilePublic: user.isProfilePublic
+      isProfilePublic: user.isProfilePublic,
+      avatar: user.avatar
     }
   });
 });
 
-// Отримання даних поточного користувача (для оновлення профілю)
+// Отримання даних поточного користувача
 router.get("/me", authMiddleware, (req, res) => {
   const db = readDb();
   const user = db.users.find(u => u.id === req.user.id);
@@ -113,7 +116,8 @@ router.get("/me", authMiddleware, (req, res) => {
     name: user.name,
     email: user.email,
     createdAt: user.createdAt,
-    isProfilePublic: user.isProfilePublic
+    isProfilePublic: user.isProfilePublic,
+    avatar: user.avatar
   });
 });
 

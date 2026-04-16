@@ -9,7 +9,6 @@ function Navbar() {
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
 
-    // Закриваємо меню при кліку поза ним
     useEffect(() => {
         function handleClickOutside(event) {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -25,6 +24,9 @@ function Navbar() {
         navigate("/login");
         setDropdownOpen(false);
     };
+
+    const avatarUrl = user?.avatar;
+    const userInitial = user?.name?.charAt(0).toUpperCase() || "?";
 
     return (
         <header className="navbar">
@@ -48,7 +50,13 @@ function Navbar() {
                             className="user-menu-button"
                             onClick={() => setDropdownOpen(!dropdownOpen)}
                         >
-                            <span className="user-avatar">{user.name.charAt(0).toUpperCase()}</span>
+                            <span className="user-avatar">
+                                {avatarUrl ? (
+                                    <img src={avatarUrl} alt={user.name} className="avatar-image" />
+                                ) : (
+                                    userInitial
+                                )}
+                            </span>
                             <span className="user-name">{user.name}</span>
                             <span className={`dropdown-arrow ${dropdownOpen ? "open" : ""}`}>▼</span>
                         </button>

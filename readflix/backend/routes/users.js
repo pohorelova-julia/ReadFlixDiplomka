@@ -119,6 +119,7 @@ router.get("/:userId/profile", (req, res) => {
             id: user.id,
             name: user.name,
             createdAt: user.createdAt,
+            avatar: user.avatar || null,
             totalPages,
             streak,
             level,
