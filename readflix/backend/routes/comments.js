@@ -44,7 +44,6 @@ router.get("/:bookId", async (req, res) => {
             if (parent) {
                 parent.replies.push(c);
             } else {
-                // Якщо батьківський коментар не знайдено, додаємо як кореневий
                 roots.push(c);
             }
         } else {
@@ -79,14 +78,41 @@ router.post("/", auth, (req, res) => {
         text: text.trim(),
         parentId: parentId || null,
         createdAt: new Date().toISOString(),
+        updatedAt: null
     };
 
     db.comments.push(comment);
     writeDB(db);
 
-    // Повертаємо з іменем користувача
     const user = db.users.find(u => u.id === req.user.id);
     res.status(201).json({
+        ...comment,
+        userName: user?.name || req.user.name
+    });
+});
+
+// Оновити коментар (тільки автор)
+router.patch("/:id", auth, (req, res) => {
+    const { text } = req.body;
+    if (!text?.trim()) {
+        return res.status(400).json({ message: "Текст коментаря не може бути порожнім" });
+    }
+
+    const db = readDB();
+    const comment = db.comments?.find(
+        c => c.id === req.params.id && c.userId === req.user.id
+    );
+
+    if (!comment) {
+        return res.status(404).json({ message: "Коментар не знайдено або немає прав" });
+    }
+
+    comment.text = text.trim();
+    comment.updatedAt = new Date().toISOString();
+    writeDB(db);
+
+    const user = db.users.find(u => u.id === req.user.id);
+    res.json({
         ...comment,
         userName: user?.name || req.user.name
     });
@@ -103,7 +129,6 @@ router.delete("/:id", auth, (req, res) => {
         return res.status(404).json({ message: "Коментар не знайдено або немає прав" });
     }
 
-    // Видаляємо сам коментар та всі його дочірні (якщо потрібно рекурсивно)
     const idsToDelete = new Set([req.params.id]);
     let found;
     do {

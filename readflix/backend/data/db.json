@@ -642,6 +642,23 @@
       "text": "Ти сам лох, лох",
       "parentId": "1776332398724",
       "createdAt": "2026-04-16T09:41:32.539Z"
+    },
+    {
+      "id": "1776337193161",
+      "bookId": "Yl-0EAAAQBAJ",
+      "userId": "1775214544577",
+      "text": "||spoiler||",
+      "parentId": null,
+      "createdAt": "2026-04-16T10:59:53.161Z"
+    },
+    {
+      "id": "1776339265145",
+      "bookId": "Yl-0EAAAQBAJ",
+      "userId": "1775214544577",
+      "text": "Ти лох\nпвпва",
+      "parentId": "1776332398724",
+      "createdAt": "2026-04-16T11:34:25.145Z",
+      "updatedAt": null
     }
   ]
 }

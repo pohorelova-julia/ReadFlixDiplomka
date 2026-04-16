@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import BookLibraryStats from "../components/BookLibraryStats";
+import CommentsSection from "../components/CommentsSection"; // ДОДАНО
 
 function BookPage() {
     const { id } = useParams();
@@ -14,15 +15,13 @@ function BookPage() {
     const [minutesInput, setMinutesInput] = useState("");
     const [savingProgress, setSavingProgress] = useState(false);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [statsKey, setStatsKey] = useState(0); // для оновлення статистики після додавання
+    const [statsKey, setStatsKey] = useState(0);
 
-    // Перевірка авторизації
     useEffect(() => {
         const token = localStorage.getItem("token");
         setIsAuthenticated(!!token);
     }, []);
 
-    // Завантаження інформації про книгу
     useEffect(() => {
         async function loadBook() {
             try {
@@ -48,7 +47,6 @@ function BookPage() {
         loadBook();
     }, [id]);
 
-    // Завантаження збереженого прогресу (якщо користувач авторизований)
     useEffect(() => {
         async function loadProgress() {
             if (!isAuthenticated || !book) return;
@@ -88,7 +86,7 @@ function BookPage() {
                 }),
             });
             alert(`Книга "${book.title}" додана до вашої бібліотеки!`);
-            setStatsKey(prev => prev + 1); // оновлюємо статистику
+            setStatsKey(prev => prev + 1);
         } catch (err) {
             if (err.status === 409) {
                 alert("Ця книга вже є у вашій бібліотеці");
@@ -165,7 +163,6 @@ function BookPage() {
         }
     }
 
-    // Форматування часу (години + хвилини)
     function formatTime(minutes) {
         const hours = Math.floor(minutes / 60);
         const mins = minutes % 60;
@@ -174,7 +171,6 @@ function BookPage() {
         return `${hours} год ${mins} хв`;
     }
 
-    // Розрахунок відсотка
     const percentComplete = book?.pageCount
         ? Math.min(100, Math.round((progress.pagesRead / book.pageCount) * 100))
         : 0;
@@ -190,13 +186,10 @@ function BookPage() {
     return (
         <div className="book-page">
             <div className="book-page-content">
-                {/* Ліва колонка: обкладинка + статистика */}
                 <div className="book-page-left">
                     <img src={book.image} alt={book.title} className="book-page-cover" />
                     <BookLibraryStats bookId={id} key={statsKey} />
                 </div>
-
-                {/* Права колонка: інформація про книгу */}
                 <div className="book-page-info">
                     <p className="hero-label">КНИГА</p>
                     <h1>{book.title}</h1>
@@ -211,7 +204,6 @@ function BookPage() {
                         dangerouslySetInnerHTML={{ __html: book.description }}
                     />
 
-                    {/* Блок прогресу */}
                     <div className="progress-stats">
                         <h3>Ваш прогрес читання</h3>
                         {!isAuthenticated ? (
@@ -279,6 +271,8 @@ function BookPage() {
                     </div>
                 </div>
             </div>
+            {/* Секція коментарів */}
+            <CommentsSection bookId={id} />
         </div>
     );
 }

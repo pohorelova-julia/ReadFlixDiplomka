@@ -3,11 +3,72 @@ import { useState, useEffect } from "react";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
+function FormattedCommentText({ text }) {
+    if (!text) return null;
+
+    const parseSpoilers = (input) => {
+        const parts = [];
+        const regex = /\|\|(.*?)\|\|/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = regex.exec(input)) !== null) {
+            if (match.index > lastIndex) {
+                parts.push({
+                    type: 'text',
+                    content: input.slice(lastIndex, match.index)
+                });
+            }
+            parts.push({
+                type: 'spoiler',
+                content: match[1]
+            });
+            lastIndex = regex.lastIndex;
+        }
+
+        if (lastIndex < input.length) {
+            parts.push({
+                type: 'text',
+                content: input.slice(lastIndex)
+            });
+        }
+
+        return parts;
+    };
+
+    const parts = parseSpoilers(text);
+
+    return (
+        <>
+            {parts.map((part, index) => {
+                if (part.type === 'text') {
+                    return <span key={index}>{part.content}</span>;
+                } else {
+                    return <SpoilerText key={index} hiddenText={part.content} />;
+                }
+            })}
+        </>
+    );
+}
+
+function SpoilerText({ hiddenText }) {
+    const [revealed, setRevealed] = useState(false);
+
+    return (
+        <span
+            className={`spoiler ${revealed ? 'spoiler-revealed' : ''}`}
+            onClick={() => setRevealed(!revealed)}
+            title={revealed ? "Прихований текст" : "Натисніть, щоб показати спойлер"}
+        >
+            {revealed ? hiddenText : 'СПОЙЛЕР'}
+        </span>
+    );
+}
+
 function CommentsSection({ bookId }) {
     const { user } = useAuth();
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
-    const [replyTo, setReplyTo] = useState(null);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
 
@@ -39,25 +100,14 @@ function CommentsSection({ bookId }) {
             const payload = {
                 bookId,
                 text: newComment,
-                parentId: replyTo?.id || null
+                parentId: null
             };
             const created = await apiFetch("/comments", {
                 method: "POST",
                 body: JSON.stringify(payload)
             });
-            // Оптимістичне оновлення: додаємо новий коментар до локального стану
-            if (replyTo) {
-                setComments(prev => prev.map(c => {
-                    if (c.id === replyTo.id) {
-                        return { ...c, replies: [created, ...(c.replies || [])] };
-                    }
-                    return c;
-                }));
-            } else {
-                setComments(prev => [created, ...prev]);
-            }
+            setComments(prev => [created, ...prev]);
             setNewComment("");
-            setReplyTo(null);
         } catch (err) {
             console.error(err);
             alert("Не вдалося додати коментар");
@@ -70,7 +120,6 @@ function CommentsSection({ bookId }) {
         if (!window.confirm("Видалити коментар?")) return;
         try {
             await apiFetch(`/comments/${commentId}`, { method: "DELETE" });
-            // Оновлюємо стан, видаляючи коментар та його відповіді
             const filterTree = (list) => {
                 return list.filter(c => {
                     if (c.id === commentId) return false;
@@ -85,68 +134,232 @@ function CommentsSection({ bookId }) {
         }
     };
 
-    const CommentItem = ({ comment, depth = 0 }) => {
+    const handleUpdate = async (commentId, newText) => {
+        try {
+            const updated = await apiFetch(`/comments/${commentId}`, {
+                method: "PUT",
+                body: JSON.stringify({ text: newText })
+            });
+            const updateTree = (list) => {
+                return list.map(c => {
+                    if (c.id === commentId) {
+                        return { ...c, text: updated.text };
+                    }
+                    if (c.replies) {
+                        return { ...c, replies: updateTree(c.replies) };
+                    }
+                    return c;
+                });
+            };
+            setComments(prev => updateTree(prev));
+            return true;
+        } catch (err) {
+            console.error(err);
+            alert("Помилка редагування");
+            return false;
+        }
+    };
+
+    const CommentItem = ({ comment, depth = 0, onReplyAdded }) => {
         const isAuthor = user?.id === comment.userId;
         const date = new Date(comment.createdAt).toLocaleString();
 
+        const [isEditing, setIsEditing] = useState(false);
+        const [editText, setEditText] = useState(comment.text);
+        const [isSaving, setIsSaving] = useState(false);
+        const [showReplyForm, setShowReplyForm] = useState(false);
+        const [replyText, setReplyText] = useState("");
+        const [isReplying, setIsReplying] = useState(false);
+
+        const handleSave = async () => {
+            if (!editText.trim()) return;
+            setIsSaving(true);
+            const success = await handleUpdate(comment.id, editText);
+            setIsSaving(false);
+            if (success) {
+                setIsEditing(false);
+            }
+        };
+
+        const handleCancel = () => {
+            setEditText(comment.text);
+            setIsEditing(false);
+        };
+
+        const handleReplySubmit = async (e) => {
+            e.preventDefault();
+            if (!replyText.trim()) return;
+            if (!user) {
+                alert("Увійдіть, щоб відповісти");
+                return;
+            }
+
+            setIsReplying(true);
+            try {
+                const payload = {
+                    bookId,
+                    text: replyText,
+                    parentId: comment.id
+                };
+                const created = await apiFetch("/comments", {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                // Оновлюємо коментар, додаючи відповідь до replies
+                setComments(prev => {
+                    const updateReplies = (list) => {
+                        return list.map(c => {
+                            if (c.id === comment.id) {
+                                return { ...c, replies: [created, ...(c.replies || [])] };
+                            }
+                            if (c.replies) {
+                                return { ...c, replies: updateReplies(c.replies) };
+                            }
+                            return c;
+                        });
+                    };
+                    return updateReplies(prev);
+                });
+                setReplyText("");
+                setShowReplyForm(false);
+            } catch (err) {
+                console.error(err);
+                alert("Не вдалося додати відповідь");
+            } finally {
+                setIsReplying(false);
+            }
+        };
+
         return (
-            <div className="comment-item" style={{ marginLeft: depth * 20 }}>
-                <div className="comment-header">
-                    <span className="comment-author">{comment.userName}</span>
-                    <span className="comment-date">{date}</span>
-                    {isAuthor && (
+            <div className="comment-item" style={{ marginLeft: depth > 0 ? 32 : 0 }}>
+                <div className="comment-avatar">
+                    {comment.userName?.charAt(0).toUpperCase() || '?'}
+                </div>
+                <div className="comment-body">
+                    <div className="comment-header">
+                        <span className="comment-author">{comment.userName}</span>
+                        <span className="comment-date">{date}</span>
+                        {isAuthor && !isEditing && (
+                            <div className="comment-actions">
+                                <button
+                                    className="btn-icon"
+                                    onClick={() => setIsEditing(true)}
+                                    title="Редагувати"
+                                >
+                                    ✏️
+                                </button>
+                                <button
+                                    className="btn-icon"
+                                    onClick={() => handleDelete(comment.id)}
+                                    title="Видалити"
+                                >
+                                    🗑️
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    {isEditing ? (
+                        <div className="comment-edit-form">
+                            <textarea
+                                className="edit-comment-textarea"
+                                value={editText}
+                                onChange={(e) => setEditText(e.target.value)}
+                                rows="3"
+                                disabled={isSaving}
+                                placeholder="Відредагуйте ваш коментар..."
+                            />
+                            <div className="edit-actions">
+                                <button
+                                    className="btn btn-primary btn-sm"
+                                    onClick={handleSave}
+                                    disabled={isSaving}
+                                >
+                                    {isSaving ? "Збереження..." : "Зберегти"}
+                                </button>
+                                <button
+                                    className="btn btn-outline btn-sm"
+                                    onClick={handleCancel}
+                                    disabled={isSaving}
+                                >
+                                    Скасувати
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="comment-text">
+                            <FormattedCommentText text={comment.text} />
+                        </div>
+                    )}
+
+                    {user && !isEditing && (
                         <button
-                            className="btn-icon"
-                            onClick={() => handleDelete(comment.id)}
-                            title="Видалити"
+                            className="btn-link"
+                            onClick={() => setShowReplyForm(!showReplyForm)}
                         >
-                            🗑️
+                            Відповісти
                         </button>
                     )}
+
+                    {showReplyForm && user && (
+                        <form onSubmit={handleReplySubmit} className="reply-form">
+                            <textarea
+                                value={replyText}
+                                onChange={(e) => setReplyText(e.target.value)}
+                                placeholder={`Відповідь для ${comment.userName}...`}
+                                rows="2"
+                                required
+                                disabled={isReplying}
+                            />
+                            <div className="reply-form-actions">
+                                <button
+                                    type="submit"
+                                    className="btn btn-primary btn-sm"
+                                    disabled={isReplying}
+                                >
+                                    {isReplying ? "Відправка..." : "Відповісти"}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline btn-sm"
+                                    onClick={() => setShowReplyForm(false)}
+                                    disabled={isReplying}
+                                >
+                                    Скасувати
+                                </button>
+                            </div>
+                        </form>
+                    )}
+
+                    {comment.replies?.length > 0 && (
+                        <div className="replies">
+                            {comment.replies.map(reply => (
+                                <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
+                            ))}
+                        </div>
+                    )}
                 </div>
-                <p className="comment-text">{comment.text}</p>
-                {user && (
-                    <button
-                        className="btn-link"
-                        onClick={() => setReplyTo(comment)}
-                    >
-                        Відповісти
-                    </button>
-                )}
-                {comment.replies?.length > 0 && (
-                    <div className="replies">
-                        {comment.replies.map(reply => (
-                            <CommentItem key={reply.id} comment={reply} depth={depth + 1} />
-                        ))}
-                    </div>
-                )}
             </div>
         );
     };
 
-    if (loading) return <div>Завантаження коментарів...</div>;
+    if (loading) return <div className="loading">Завантаження коментарів...</div>;
 
     return (
         <div className="comments-section">
-            <h3>Коментарі ({comments.length})</h3>
+            <h3 className="comments-title">Коментарі ({comments.length})</h3>
 
             {user ? (
                 <form onSubmit={handleSubmit} className="comment-form">
-                    {replyTo && (
-                        <div className="replying-to">
-                            Відповідь для <strong>{replyTo.userName}</strong>
-                            <button type="button" onClick={() => setReplyTo(null)}>Скасувати</button>
-                        </div>
-                    )}
                     <textarea
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
-                        placeholder={replyTo ? "Напишіть відповідь..." : "Поділіться враженнями про книгу..."}
+                        placeholder="Поділіться враженнями про книгу... (спойлер: ||текст||)"
                         rows="3"
                         required
                     />
                     <button type="submit" className="btn btn-primary" disabled={submitting}>
-                        {submitting ? "Відправка..." : (replyTo ? "Відповісти" : "Залишити коментар")}
+                        {submitting ? "Відправка..." : "Залишити коментар"}
                     </button>
                 </form>
             ) : (
@@ -155,7 +368,7 @@ function CommentsSection({ bookId }) {
 
             <div className="comments-list">
                 {comments.length === 0 ? (
-                    <p>Поки що немає коментарів. Будьте першим!</p>
+                    <p className="no-comments">Поки що немає коментарів. Будьте першим!</p>
                 ) : (
                     comments.map(comment => (
                         <CommentItem key={comment.id} comment={comment} />
