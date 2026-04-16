@@ -8,6 +8,7 @@ import Reader from "./pages/Reader";
 import Profile from "./pages/Profile";
 import Library from "./pages/Library";
 import Admin from "./pages/Admin";
+import UserProfile from "./pages/UserProfile";
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/library" element={<Library />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/user/:userId" element={<UserProfile />} />
       </Routes>
     </BrowserRouter>
   );

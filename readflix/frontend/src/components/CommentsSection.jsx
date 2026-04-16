@@ -1,5 +1,6 @@
 // frontend/src/components/CommentsSection.jsx
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
@@ -237,7 +238,9 @@ function CommentsSection({ bookId }) {
                 </div>
                 <div className="comment-body">
                     <div className="comment-header">
-                        <span className="comment-author">{comment.userName}</span>
+                        <Link to={`/user/${comment.userId}`} className="comment-author-link">
+                            {comment.userName}
+                        </Link>
                         <span className="comment-date">{date}</span>
                         {isAuthor && !isEditing && (
                             <div className="comment-actions">

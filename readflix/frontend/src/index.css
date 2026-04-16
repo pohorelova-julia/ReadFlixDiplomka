@@ -626,10 +626,16 @@ body {
   flex-wrap: wrap;
 }
 
-.comment-author {
+.comment-author-link {
   font-weight: 600;
   color: #f0f0f0;
   font-size: 1rem;
+  text-decoration: none;
+}
+
+.comment-author-link:hover {
+  text-decoration: underline;
+  color: #e50914;
 }
 
 .comment-date {
