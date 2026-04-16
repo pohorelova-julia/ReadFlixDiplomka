@@ -41,7 +41,8 @@ router.post("/register", async (req, res) => {
     name,
     email,
     password: hashedPassword,
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    isProfilePublic: true   // <-- за замовчуванням профіль відкритий
   };
 
   db.users.push(user);
@@ -59,7 +60,8 @@ router.post("/register", async (req, res) => {
       id: user.id,
       name: user.name,
       email: user.email,
-      createdAt: user.createdAt
+      createdAt: user.createdAt,
+      isProfilePublic: user.isProfilePublic
     }
   });
 });
@@ -95,7 +97,8 @@ router.post("/login", async (req, res) => {
       id: user.id,
       name: user.name,
       email: user.email,
-      createdAt: user.createdAt
+      createdAt: user.createdAt,
+      isProfilePublic: user.isProfilePublic
     }
   });
 });
@@ -109,7 +112,8 @@ router.get("/me", authMiddleware, (req, res) => {
     id: user.id,
     name: user.name,
     email: user.email,
-    createdAt: user.createdAt
+    createdAt: user.createdAt,
+    isProfilePublic: user.isProfilePublic
   });
 });
 

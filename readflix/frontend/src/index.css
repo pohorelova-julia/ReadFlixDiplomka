@@ -1044,3 +1044,8 @@ body {
     padding: 1rem;
   }
 }
+.comment-author {
+  font-weight: 600;
+  color: #f0f0f0;
+  font-size: 1rem;
+}

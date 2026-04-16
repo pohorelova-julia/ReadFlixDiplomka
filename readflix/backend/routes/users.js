@@ -2,6 +2,7 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const authMiddleware = require("../middleware/authMiddleware");
 const router = express.Router();
 
 const dbPath = path.join(__dirname, "../data/db.json");
@@ -10,7 +11,6 @@ function readDB() {
     try {
         const data = fs.readFileSync(dbPath, "utf-8");
         const db = JSON.parse(data);
-        // Гарантуємо наявність усіх необхідних масивів
         db.users = db.users || [];
         db.stats = db.stats || [];
         db.library = db.library || [];
@@ -18,12 +18,14 @@ function readDB() {
         return db;
     } catch (error) {
         console.error("Помилка читання бази даних:", error);
-        // Повертаємо порожню структуру, щоб уникнути падіння
         return { users: [], stats: [], library: [], progress: [] };
     }
 }
 
-// Допоміжна функція підрахунку серії (така ж, як в achievements.js)
+function writeDB(data) {
+    fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
+}
+
 function calculateStreak(stats) {
     if (!stats || !stats.length) return 0;
     const activeDates = new Set(stats.filter(s => s.pages > 0).map(s => s.date));
@@ -60,53 +62,41 @@ router.get("/:userId/profile", (req, res) => {
             return res.status(404).json({ message: "Користувача не знайдено" });
         }
 
-        // Статистика читання
+        // Перевірка авторизації для закритого профілю
+        const authHeader = req.headers.authorization;
+        let currentUserId = null;
+        if (authHeader && authHeader.startsWith("Bearer ")) {
+            try {
+                const token = authHeader.split(" ")[1];
+                const jwt = require("jsonwebtoken");
+                const decoded = jwt.verify(token, process.env.JWT_SECRET);
+                currentUserId = decoded.id;
+            } catch (e) {
+                // токен невалідний - ігноруємо, вважаємо неавторизованим
+            }
+        }
+
+        const isOwner = currentUserId === userId;
+
+        // Якщо профіль закритий і це не власник — забороняємо перегляд
+        if (!user.isProfilePublic && !isOwner) {
+            return res.status(403).json({ message: "Профіль користувача закритий" });
+        }
+
         const stats = db.stats.filter(s => s.userId === userId);
         const totalPages = stats.reduce((sum, s) => sum + (s.pages || 0), 0);
         const streak = calculateStreak(stats);
         const level = Math.floor(totalPages / 100) + 1;
 
-        // Досягнення
         const achievements = [
-            {
-                id: "reader",
-                title: "Reader",
-                unlocked: totalPages >= 100,
-                description: "Прочитати 100 сторінок"
-            },
-            {
-                id: "book-hunter",
-                title: "Book Hunter",
-                unlocked: totalPages >= 500,
-                description: "Прочитати 500 сторінок"
-            },
-            {
-                id: "archivist",
-                title: "Archivist",
-                unlocked: totalPages >= 2000,
-                description: "Прочитати 2000 сторінок"
-            },
-            {
-                id: "grand-librarian",
-                title: "Grand Librarian",
-                unlocked: totalPages >= 10000,
-                description: "Прочитати 10000 сторінок"
-            },
-            {
-                id: "streak-3",
-                title: "3-Day Streak",
-                unlocked: streak >= 3,
-                description: "Читати 3 дні підряд"
-            },
-            {
-                id: "streak-7",
-                title: "7-Day Streak",
-                unlocked: streak >= 7,
-                description: "Читати 7 днів підряд"
-            }
+            { id: "reader", title: "Reader", unlocked: totalPages >= 100, description: "Прочитати 100 сторінок" },
+            { id: "book-hunter", title: "Book Hunter", unlocked: totalPages >= 500, description: "Прочитати 500 сторінок" },
+            { id: "archivist", title: "Archivist", unlocked: totalPages >= 2000, description: "Прочитати 2000 сторінок" },
+            { id: "grand-librarian", title: "Grand Librarian", unlocked: totalPages >= 10000, description: "Прочитати 10000 сторінок" },
+            { id: "streak-3", title: "3-Day Streak", unlocked: streak >= 3, description: "Читати 3 дні підряд" },
+            { id: "streak-7", title: "7-Day Streak", unlocked: streak >= 7, description: "Читати 7 днів підряд" }
         ];
 
-        // Кількість книг за статусами
         const library = db.library.filter(b => b.userId === userId);
         const bookCounts = {
             total: library.length,
@@ -115,7 +105,6 @@ router.get("/:userId/profile", (req, res) => {
             planned: library.filter(b => b.status === "planned").length,
         };
 
-        // Підрахунок прочитаних сторінок у завершених книгах (опціонально)
         let completedPagesRead = 0;
         library.forEach(book => {
             if (book.status === "completed") {
@@ -138,10 +127,40 @@ router.get("/:userId/profile", (req, res) => {
             completedPagesRead,
         };
 
+        // Для власника додаємо додаткові поля
+        if (isOwner) {
+            publicProfile.email = user.email;
+            publicProfile.isProfilePublic = user.isProfilePublic;
+        }
+
         res.json(publicProfile);
     } catch (error) {
         console.error("Помилка отримання профілю:", error);
         res.status(500).json({ message: "Внутрішня помилка сервера" });
+    }
+});
+
+// PATCH /api/users/profile/settings - зміна налаштувань приватності
+router.patch("/profile/settings", authMiddleware, (req, res) => {
+    try {
+        const { isProfilePublic } = req.body;
+        if (typeof isProfilePublic !== "boolean") {
+            return res.status(400).json({ message: "Некоректне значення isProfilePublic" });
+        }
+
+        const db = readDB();
+        const user = db.users.find(u => u.id === req.user.id);
+        if (!user) {
+            return res.status(404).json({ message: "Користувача не знайдено" });
+        }
+
+        user.isProfilePublic = isProfilePublic;
+        writeDB(db);
+
+        res.json({ isProfilePublic: user.isProfilePublic });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Помилка оновлення налаштувань" });
     }
 });
 

@@ -17,7 +17,13 @@ function UserProfile() {
                 setProfile(data);
             } catch (err) {
                 console.error(err);
-                setError("Не вдалося завантажити профіль користувача");
+                if (err.status === 403) {
+                    setError("Профіль користувача закритий");
+                } else if (err.status === 404) {
+                    setError("Користувача не знайдено");
+                } else {
+                    setError("Не вдалося завантажити профіль користувача");
+                }
             } finally {
                 setLoading(false);
             }

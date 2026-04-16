@@ -32,6 +32,10 @@ function Profile() {
   const [daysRegistered, setDaysRegistered] = useState(0);
   const [computedStreak, setComputedStreak] = useState(0);
 
+  // Стан для налаштувань приватності
+  const [isProfilePublic, setIsProfilePublic] = useState(true);
+  const [updatingPrivacy, setUpdatingPrivacy] = useState(false);
+
   useEffect(() => {
     const token = localStorage.getItem("token");
     setIsAuthenticated(!!token);
@@ -41,6 +45,7 @@ function Profile() {
   useEffect(() => {
     if (isAuthenticated) {
       load();
+      loadPrivacySettings();
     }
   }, [isAuthenticated]);
 
@@ -63,7 +68,6 @@ function Profile() {
     });
     if (activeDates.size === 0) return 0;
 
-    const sortedDates = Array.from(activeDates).sort().reverse();
     let streak = 0;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -103,6 +107,36 @@ function Profile() {
       return total + pagesRead;
     }, 0);
   };
+
+  async function loadPrivacySettings() {
+    try {
+      const data = await apiFetch("/auth/me");
+      setIsProfilePublic(data.isProfilePublic !== false);
+    } catch (err) {
+      console.error("Не вдалося завантажити налаштування приватності", err);
+    }
+  }
+
+  async function toggleProfilePublic() {
+    const newValue = !isProfilePublic;
+    setUpdatingPrivacy(true);
+    try {
+      await apiFetch("/users/profile/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ isProfilePublic: newValue }),
+      });
+      setIsProfilePublic(newValue);
+      // Оновлюємо дані в localStorage
+      const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+      currentUser.isProfilePublic = newValue;
+      localStorage.setItem("user", JSON.stringify(currentUser));
+    } catch (err) {
+      console.error(err);
+      alert("Не вдалося оновити налаштування приватності");
+    } finally {
+      setUpdatingPrivacy(false);
+    }
+  }
 
   async function load() {
     try {
@@ -144,13 +178,11 @@ function Profile() {
       const streak = calculateStreak(s);
       setComputedStreak(streak);
 
-      // Отримуємо createdAt
       let createdAt = user?.createdAt;
       if (!createdAt) {
         try {
           const profile = await apiFetch("/auth/me");
           createdAt = profile.createdAt;
-          // Оновлюємо контекст, якщо createdAt прийшов
           if (login && profile) {
             const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
             const updatedUser = { ...currentUser, createdAt: profile.createdAt };
@@ -217,6 +249,19 @@ function Profile() {
   return (
       <div className="page">
         <h1>Профіль</h1>
+
+        {/* Налаштування приватності */}
+        <div className="profile-settings" style={{ marginBottom: "1.5rem", background: "#1a1a1a", padding: "1rem", borderRadius: "8px" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
+            <input
+                type="checkbox"
+                checked={isProfilePublic}
+                onChange={toggleProfilePublic}
+                disabled={updatingPrivacy}
+            />
+            <span>Відкритий профіль (інші користувачі можуть бачити вашу статистику та досягнення)</span>
+          </label>
+        </div>
 
         <div className="profile-stats">
           <div className="stat-box">

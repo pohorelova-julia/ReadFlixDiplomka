@@ -12,14 +12,16 @@
       "name": "loxx",
       "email": "yuliia.i.pohorelova@ukd.edu.ua",
       "password": "$2a$10$IT1VaOA9KUP2i.TuHpkkOOeSDxvQyJR3k58OyZoNbNiUs6bPyUUAC",
-      "createdAt": "2026-03-03T11:09:04.577Z"
+      "createdAt": "2026-03-03T11:09:04.577Z",
+      "isProfilePublic": false
     },
     {
       "id": "1776332324713",
       "name": "Аліна",
       "email": "alinatelf@gmail.com",
       "password": "$2a$10$WVPIeLUYdBjnUwSZGbwuUO6QJs6okpjOuH7LKRxy/.bES4J1DFSXu",
-      "createdAt": "2026-04-16T09:38:44.713Z"
+      "createdAt": "2026-04-16T09:38:44.713Z",
+      "isProfilePublic": true
     }
   ],
   "notes": [

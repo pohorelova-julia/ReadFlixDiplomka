@@ -164,6 +164,7 @@ function CommentsSection({ bookId }) {
     const CommentItem = ({ comment, depth = 0, onReplyAdded }) => {
         const isAuthor = user?.id === comment.userId;
         const date = new Date(comment.createdAt).toLocaleString();
+        const canViewProfile = comment.isProfilePublic || isAuthor;
 
         const [isEditing, setIsEditing] = useState(false);
         const [editText, setEditText] = useState(comment.text);
@@ -206,7 +207,6 @@ function CommentsSection({ bookId }) {
                     method: "POST",
                     body: JSON.stringify(payload)
                 });
-                // Оновлюємо коментар, додаючи відповідь до replies
                 setComments(prev => {
                     const updateReplies = (list) => {
                         return list.map(c => {
@@ -238,9 +238,13 @@ function CommentsSection({ bookId }) {
                 </div>
                 <div className="comment-body">
                     <div className="comment-header">
-                        <Link to={`/user/${comment.userId}`} className="comment-author-link">
-                            {comment.userName}
-                        </Link>
+                        {canViewProfile ? (
+                            <Link to={`/user/${comment.userId}`} className="comment-author-link">
+                                {comment.userName}
+                            </Link>
+                        ) : (
+                            <span className="comment-author">{comment.userName}</span>
+                        )}
                         <span className="comment-date">{date}</span>
                         {isAuthor && !isEditing && (
                             <div className="comment-actions">
