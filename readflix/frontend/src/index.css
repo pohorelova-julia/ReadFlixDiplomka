@@ -133,6 +133,253 @@ body {
   flex-wrap: wrap;
 }
 
+/* ===== Оновлена головна сторінка ===== */
+.home-page {
+  padding-bottom: 2rem;
+}
+
+.search-section-enhanced {
+  padding: 2rem 60px 1rem;
+}
+
+.search-form {
+  display: flex;
+  max-width: 700px;
+  margin: 0 auto;
+  gap: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.search-input {
+  flex: 1;
+  padding: 1rem 1.5rem;
+  background: #1f1f1f;
+  border: 1px solid #3a3a3a;
+  border-right: none;
+  border-radius: 50px 0 0 50px;
+  color: white;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.search-input:focus {
+  background: #2a2a2a;
+  border-color: #e50914;
+}
+
+.search-btn {
+  padding: 0 2rem;
+  border-radius: 0 50px 50px 0 !important;
+  font-weight: 600;
+  font-size: 1rem;
+  background: #e50914;
+  border: 1px solid #e50914;
+  transition: background 0.2s;
+}
+
+.search-btn:hover {
+  background: #c00810;
+}
+
+/* Контейнер рядка */
+.book-row-container {
+  padding: 1.5rem 0;
+  position: relative;
+}
+
+.book-row-container:first-of-type {
+  padding-top: 0.5rem;
+}
+
+.row-title {
+  padding: 0 60px;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.row-wrapper {
+  position: relative;
+}
+
+/* Горизонтальний скрол */
+.book-row-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  padding: 8px 60px 20px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.book-row-scroll::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+/* Стрілки прокрутки */
+.scroll-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid #444;
+  color: white;
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.scroll-arrow:hover {
+  background: #e50914;
+  border-color: #e50914;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.scroll-arrow-left {
+  left: 20px;
+}
+
+.scroll-arrow-right {
+  right: 20px;
+}
+
+/* Оновлені картки книг */
+.book-card-enhanced {
+  flex: 0 0 180px;
+  width: 180px;
+  background: #141414;
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  color: white;
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.4, 1), box-shadow 0.25s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  display: block;
+}
+
+.book-card-enhanced:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+}
+
+.book-card-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  background: #1a1a1a;
+}
+
+.book-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.book-card-enhanced:hover .book-card-image {
+  transform: scale(1.05);
+}
+
+.book-card-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 60%, transparent 100%);
+  padding: 20px 12px 12px;
+  opacity: 0;
+  transition: opacity 0.25s;
+  display: flex;
+  justify-content: center;
+}
+
+.book-card-enhanced:hover .book-card-overlay {
+  opacity: 1;
+}
+
+.btn-add-card {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 20px;
+  background: #e50914;
+  border: none;
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-align: center;
+}
+
+.btn-add-card:hover {
+  background: #c00810;
+}
+
+.book-card-info {
+  padding: 12px 10px;
+}
+
+.book-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #fff;
+}
+
+.book-card-author {
+  font-size: 0.8rem;
+  color: #aaa;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Лоадер */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}
+
+.loader {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(229, 9, 20, 0.2);
+  border-top: 4px solid #e50914;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Застарілі стилі для сумісності (можна використовувати старі компоненти) */
 .search-section {
   padding: 20px 60px;
 }
@@ -969,6 +1216,33 @@ body {
   .stats-grid {
     grid-template-columns: 1fr;
   }
+
+  .search-section-enhanced {
+    padding: 1.5rem 20px 0.5rem;
+  }
+
+  .row-title {
+    padding: 0 20px;
+    font-size: 1.3rem;
+  }
+
+  .book-row-scroll {
+    padding: 8px 20px 20px;
+  }
+
+  .scroll-arrow {
+    width: 40px;
+    height: 40px;
+    font-size: 28px;
+  }
+
+  .scroll-arrow-left {
+    left: 8px;
+  }
+
+  .scroll-arrow-right {
+    right: 8px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1042,6 +1316,32 @@ body {
 
   .book-library-stats {
     padding: 1rem;
+  }
+
+  .search-form {
+    flex-direction: column;
+    border-radius: 12px;
+    box-shadow: none;
+    gap: 8px;
+  }
+
+  .search-input {
+    border-radius: 30px;
+    border-right: 1px solid #3a3a3a;
+  }
+
+  .search-btn {
+    border-radius: 30px !important;
+    padding: 0.75rem;
+  }
+
+  .book-card-enhanced {
+    flex: 0 0 140px;
+    width: 140px;
+  }
+
+  .book-row-scroll {
+    gap: 12px;
   }
 }
 

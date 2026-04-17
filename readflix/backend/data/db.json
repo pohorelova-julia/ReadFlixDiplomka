@@ -532,6 +532,19 @@
       "googleBooksId": "Yl-0EAAAQBAJ",
       "status": "in_progress",
       "createdAt": "2026-04-16T10:45:25.579Z"
+    },
+    {
+      "id": "1776426511895",
+      "userId": "1775214544577",
+      "title": "Fiction Books",
+      "author": "Ivan King",
+      "pages": 49,
+      "type": "online",
+      "progress": 0,
+      "cover": "http://books.google.com/books/content?id=0T3VDQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+      "googleBooksId": "0T3VDQAAQBAJ",
+      "status": "in_progress",
+      "createdAt": "2026-04-17T11:48:31.895Z"
     }
   ],
   "reminders": [

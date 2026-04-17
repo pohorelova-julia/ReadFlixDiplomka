@@ -5,11 +5,12 @@ import { useState } from "react";
 
 function BookCard({ book, onAdd }) {
     const [imageError, setImageError] = useState(false);
+    const [isHovered, setIsHovered] = useState(false);
+    const [isAdding, setIsAdding] = useState(false);
 
-    // Правильне джерело: спочатку cover, потім image (для сумісності), потім плейсхолдер
     const coverUrl = imageError
-        ? "https://via.placeholder.com/128x190?text=No+Cover"
-        : (book.cover || book.image || "https://via.placeholder.com/128x190?text=No+Cover");
+        ? "https://via.placeholder.com/200x300?text=No+Cover"
+        : (book.cover || book.image || "https://via.placeholder.com/200x300?text=No+Cover");
 
     const handleAddToLibrary = async (e) => {
         e.preventDefault();
@@ -21,6 +22,7 @@ function BookCard({ book, onAdd }) {
             return;
         }
 
+        setIsAdding(true);
         try {
             await apiFetch("/library", {
                 method: "POST",
@@ -33,7 +35,6 @@ function BookCard({ book, onAdd }) {
                     type: "online",
                 }),
             });
-            alert(`Книга "${book.title}" додана до вашої бібліотеки!`);
             if (onAdd) onAdd(book.id);
         } catch (err) {
             console.error("Помилка додавання:", err);
@@ -44,31 +45,47 @@ function BookCard({ book, onAdd }) {
                 localStorage.removeItem("token");
                 window.location.href = "/login";
             } else {
-                alert("Помилка додавання книги: " + (err.message || "Невідома помилка"));
+                alert("Помилка додавання книги");
             }
+        } finally {
+            setIsAdding(false);
         }
     };
 
     return (
-        <Link to={`/book/${book.id}`} className="book-card">
-            <img
-                src={coverUrl}
-                alt={book.title}
-                className="book-cover"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-            />
-            <div className="book-meta">
-                <h3>{book.title}</h3>
-                <p>{book.authors?.[0] || "Невідомий автор"}</p>
+        <Link
+            to={`/book/${book.id}`}
+            className="book-card-enhanced"
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+        >
+            <div className="book-card-image-wrapper">
+                <img
+                    src={coverUrl}
+                    alt={book.title}
+                    className="book-card-image"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImageError(true)}
+                    loading="lazy"
+                />
+                {isHovered && (
+                    <div className="book-card-overlay">
+                        <button
+                            className="btn btn-primary btn-add-card"
+                            onClick={handleAddToLibrary}
+                            disabled={isAdding}
+                        >
+                            {isAdding ? "..." : "+ Бібліотека"}
+                        </button>
+                    </div>
+                )}
             </div>
-            <button
-                className="btn btn-primary small"
-                onClick={handleAddToLibrary}
-                style={{ margin: "10px", width: "calc(100% - 20px)" }}
-            >
-                + Додати до бібліотеки
-            </button>
+            <div className="book-card-info">
+                <h4 className="book-card-title">{book.title}</h4>
+                <p className="book-card-author">
+                    {book.authors?.[0] || "Невідомий автор"}
+                </p>
+            </div>
         </Link>
     );
 }
