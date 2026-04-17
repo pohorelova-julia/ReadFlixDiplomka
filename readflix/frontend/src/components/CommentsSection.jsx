@@ -138,7 +138,7 @@ function CommentsSection({ bookId }) {
     const handleUpdate = async (commentId, newText) => {
         try {
             const updated = await apiFetch(`/comments/${commentId}`, {
-                method: "PUT",
+                method: "PATCH",
                 body: JSON.stringify({ text: newText })
             });
             const updateTree = (list) => {
@@ -161,7 +161,7 @@ function CommentsSection({ bookId }) {
         }
     };
 
-    const CommentItem = ({ comment, depth = 0, onReplyAdded }) => {
+    const CommentItem = ({ comment, depth = 0 }) => {
         const isAuthor = user?.id === comment.userId;
         const date = new Date(comment.createdAt).toLocaleString();
         const canViewProfile = comment.isProfilePublic || isAuthor;
@@ -234,7 +234,11 @@ function CommentsSection({ bookId }) {
         return (
             <div className="comment-item" style={{ marginLeft: depth > 0 ? 32 : 0 }}>
                 <div className="comment-avatar">
-                    {comment.userName?.charAt(0).toUpperCase() || '?'}
+                    {comment.avatar ? (
+                        <img src={comment.avatar} alt={comment.userName} className="avatar-image" />
+                    ) : (
+                        comment.userName?.charAt(0).toUpperCase() || '?'
+                    )}
                 </div>
                 <div className="comment-body">
                     <div className="comment-header">

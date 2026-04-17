@@ -41,7 +41,18 @@ function UserProfile() {
 
     return (
         <div className="page">
-            <div className="user-profile-header">
+            <div className="user-profile-header" style={{ textAlign: "center" }}>
+                <div className="profile-avatar-section" style={{ justifyContent: "center" }}>
+                    <div className="avatar-container" style={{ width: "120px", height: "120px" }}>
+                        {profile.avatar ? (
+                            <img src={profile.avatar} alt={profile.name} className="profile-avatar" />
+                        ) : (
+                            <div className="profile-avatar-placeholder">
+                                {profile.name?.charAt(0).toUpperCase() || '?'}
+                            </div>
+                        )}
+                    </div>
+                </div>
                 <h1>{profile.name}</h1>
                 <p className="muted">На ReadFlix з {new Date(profile.createdAt).toLocaleDateString()}</p>
             </div>

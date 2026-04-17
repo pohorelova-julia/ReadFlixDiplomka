@@ -133,6 +133,13 @@ function Friends() {
                         ) : (
                             friends.map(friend => (
                                 <div key={friend.id} className="friend-item">
+                                    <div className="friend-avatar">
+                                        {friend.avatar ? (
+                                            <img src={friend.avatar} alt={friend.name} className="avatar-image small-avatar" />
+                                        ) : (
+                                            <span className="avatar-placeholder">{friend.name.charAt(0).toUpperCase()}</span>
+                                        )}
+                                    </div>
                                     <Link to={`/user/${friend.id}`} className="friend-name">
                                         {friend.name}
                                     </Link>
@@ -153,6 +160,13 @@ function Friends() {
                         ) : (
                             incomingRequests.map(req => (
                                 <div key={req.id} className="request-item">
+                                    <div className="friend-avatar">
+                                        {req.fromUser.avatar ? (
+                                            <img src={req.fromUser.avatar} alt={req.fromUser.name} className="avatar-image small-avatar" />
+                                        ) : (
+                                            <span className="avatar-placeholder">{req.fromUser.name.charAt(0).toUpperCase()}</span>
+                                        )}
+                                    </div>
                                     <Link to={`/user/${req.fromUser.id}`} className="request-name">
                                         {req.fromUser.name}
                                     </Link>
@@ -178,6 +192,13 @@ function Friends() {
                         ) : (
                             outgoingRequests.map(req => (
                                 <div key={req.id} className="request-item">
+                                    <div className="friend-avatar">
+                                        {req.toUser.avatar ? (
+                                            <img src={req.toUser.avatar} alt={req.toUser.name} className="avatar-image small-avatar" />
+                                        ) : (
+                                            <span className="avatar-placeholder">{req.toUser.name.charAt(0).toUpperCase()}</span>
+                                        )}
+                                    </div>
                                     <Link to={`/user/${req.toUser.id}`} className="request-name">
                                         {req.toUser.name}
                                     </Link>
@@ -215,6 +236,13 @@ function Friends() {
                                 const incoming = incomingRequests.find(r => r.fromUser.id === user.id);
                                 return (
                                     <div key={user.id} className="search-result-item">
+                                        <div className="friend-avatar">
+                                            {user.avatar ? (
+                                                <img src={user.avatar} alt={user.name} className="avatar-image small-avatar" />
+                                            ) : (
+                                                <span className="avatar-placeholder">{user.name.charAt(0).toUpperCase()}</span>
+                                            )}
+                                        </div>
                                         <Link to={`/user/${user.id}`} className="result-name">
                                             {user.name}
                                         </Link>

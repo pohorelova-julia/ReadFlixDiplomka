@@ -20,13 +20,14 @@ router.get("/:bookId", async (req, res) => {
     const db = readDB();
     const comments = db.comments?.filter(c => c.bookId === req.params.bookId) || [];
 
-    // Збагачуємо коментарі іменами користувачів та статусом публічності
+    // Збагачуємо коментарі іменами користувачів, статусом публічності та аватаром
     const enriched = comments.map(c => {
         const user = db.users.find(u => u.id === c.userId);
         return {
             ...c,
             userName: user?.name || "Невідомий користувач",
-            isProfilePublic: user?.isProfilePublic !== false // за замовчуванням true
+            isProfilePublic: user?.isProfilePublic !== false,
+            avatar: user?.isProfilePublic !== false ? user.avatar : null
         };
     });
 
@@ -89,7 +90,8 @@ router.post("/", auth, (req, res) => {
     res.status(201).json({
         ...comment,
         userName: user?.name || req.user.name,
-        isProfilePublic: user?.isProfilePublic !== false
+        isProfilePublic: user?.isProfilePublic !== false,
+        avatar: user?.isProfilePublic !== false ? user.avatar : null
     });
 });
 
@@ -117,7 +119,8 @@ router.patch("/:id", auth, (req, res) => {
     res.json({
         ...comment,
         userName: user?.name || req.user.name,
-        isProfilePublic: user?.isProfilePublic !== false
+        isProfilePublic: user?.isProfilePublic !== false,
+        avatar: user?.isProfilePublic !== false ? user.avatar : null
     });
 });
 
