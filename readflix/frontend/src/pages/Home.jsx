@@ -16,6 +16,24 @@ function Home() {
     const [categoriesData, setCategoriesData] = useState({});
     const [loadingRecs, setLoadingRecs] = useState(false);
 
+    // Стан для випадаючого меню категорій
+    const [selectedCategory, setSelectedCategory] = useState("fiction");
+    const [categoryResults, setCategoryResults] = useState([]);
+
+    // Список категорій (українською) з відповідними значеннями для API
+    const categories = [
+        { label: "Художня література", value: "fiction" },
+        { label: "Фентезі", value: "fantasy" },
+        { label: "Наукова фантастика", value: "science fiction" },
+        { label: "Детектив", value: "mystery" },
+        { label: "Роман", value: "romance" },
+        { label: "Історія", value: "history" },
+        { label: "Біографія", value: "biography" },
+        { label: "Поезія", value: "poetry" },
+        { label: "Трилер", value: "thriller" },
+        { label: "Жахи", value: "horror" },
+    ];
+
     useEffect(() => {
         const token = localStorage.getItem("token");
         setIsAuthenticated(!!token);
@@ -28,6 +46,8 @@ function Home() {
         } else {
             loadDefaultCategories();
         }
+        // Завантажуємо книги для початкової категорії
+        fetchCategoryBooks(selectedCategory);
     }, [refreshKey, isAuthenticated]);
 
     async function loadUkrainianBooks() {
@@ -115,6 +135,37 @@ function Home() {
         }
     }
 
+    // Завантаження книг за вибраною категорією
+    async function fetchCategoryBooks(categoryValue) {
+        setLoading(true);
+        try {
+            const res = await fetch(
+                `https://www.googleapis.com/books/v1/volumes?q=subject:${encodeURIComponent(categoryValue)}&maxResults=20`
+            );
+            const data = await res.json();
+            const books = (data.items || []).map(item => ({
+                id: item.id,
+                title: item.volumeInfo?.title || "Без назви",
+                authors: item.volumeInfo?.authors || ["Невідомий автор"],
+                cover: item.volumeInfo?.imageLinks?.thumbnail || "https://via.placeholder.com/128x190?text=No+Cover",
+                pageCount: item.volumeInfo?.pageCount || 0,
+                previewLink: item.volumeInfo?.previewLink || "",
+            }));
+            setCategoryResults(books);
+        } catch (err) {
+            console.error("Помилка завантаження категорії:", err);
+            setCategoryResults([]);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const handleCategoryChange = (e) => {
+        const newCategory = e.target.value;
+        setSelectedCategory(newCategory);
+        fetchCategoryBooks(newCategory);
+    };
+
     const handleBookAdded = () => {
         setRefreshKey(prev => prev + 1);
     };
@@ -133,6 +184,7 @@ function Home() {
         <div className="home-page">
             <HeroBanner isAuthenticated={isAuthenticated} />
 
+            {/* Секція пошуку: текстовий рядок + випадаюче меню категорій */}
             <section className="search-section-enhanced">
                 <form className="search-form" onSubmit={handleSearch}>
                     <input
@@ -146,6 +198,20 @@ function Home() {
                         <span>Пошук</span>
                     </button>
                 </form>
+
+                <div className="category-filter" style={{ marginTop: "1rem", display: "flex", justifyContent: "center" }}>
+                    <select
+                        className="category-select"
+                        value={selectedCategory}
+                        onChange={handleCategoryChange}
+                    >
+                        {categories.map((cat) => (
+                            <option key={cat.value} value={cat.value}>
+                                {cat.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </section>
 
             {loading ? (
@@ -154,10 +220,21 @@ function Home() {
                 </div>
             ) : (
                 <>
+                    {/* Результати пошуку за текстом */}
                     {searchResults.length > 0 && (
                         <BookRow title="Результати пошуку" books={searchResults} onAdd={handleBookAdded} />
                     )}
 
+                    {/* Результати за вибраною категорією */}
+                    {categoryResults.length > 0 && (
+                        <BookRow
+                            title={`Категорія: ${categories.find(c => c.value === selectedCategory)?.label}`}
+                            books={categoryResults}
+                            onAdd={handleBookAdded}
+                        />
+                    )}
+
+                    {/* Рекомендації / популярне */}
                     {recommendations.length > 0 && (
                         <BookRow
                             title={isAuthenticated ? "Рекомендовано для вас" : "Популярні книги"}
@@ -166,6 +243,7 @@ function Home() {
                         />
                     )}
 
+                    {/* Категорії за замовчуванням (якщо не авторизований) */}
                     {Object.entries(categoriesData).map(([cat, books]) => {
                         if (books.length === 0) return null;
                         return (
