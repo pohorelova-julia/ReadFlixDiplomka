@@ -243,18 +243,7 @@ function Home() {
                         />
                     )}
 
-                    {/* Категорії за замовчуванням (якщо не авторизований) */}
-                    {Object.entries(categoriesData).map(([cat, books]) => {
-                        if (books.length === 0) return null;
-                        return (
-                            <BookRow
-                                key={cat}
-                                title={getCategoryTitle(cat)}
-                                books={books}
-                                onAdd={handleBookAdded}
-                            />
-                        );
-                    })}
+                    {/* Статичні категорії (Fiction / Fantasy / General) видалено */}
 
                     {ukrainianBooks.length > 0 && (
                         <BookRow title="Популярні українські книги" books={ukrainianBooks} onAdd={handleBookAdded} />
