@@ -20,23 +20,17 @@ function Profile() {
   const [reminderTime, setReminderTime] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loadingAuth, setLoadingAuth] = useState(true);
-
   const [bookCounts, setBookCounts] = useState({
     completed: 0,
     in_progress: 0,
     planned: 0,
   });
-
   const [totalPagesRead, setTotalPagesRead] = useState(0);
   const [completedPagesRead, setCompletedPagesRead] = useState(0);
   const [daysRegistered, setDaysRegistered] = useState(0);
   const [computedStreak, setComputedStreak] = useState(0);
-
-  // Приватність
   const [isProfilePublic, setIsProfilePublic] = useState(true);
   const [updatingPrivacy, setUpdatingPrivacy] = useState(false);
-
-  // Аватар
   const [avatar, setAvatar] = useState(null);
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
@@ -55,7 +49,6 @@ function Profile() {
     }
   }, [isAuthenticated]);
 
-  // Завантажити аватар з контексту або з API
   useEffect(() => {
     if (user?.avatar) {
       setAvatar(user.avatar);
@@ -75,8 +68,7 @@ function Profile() {
     registrationDate.setHours(0, 0, 0, 0);
     today.setHours(0, 0, 0, 0);
     const diffTime = today - registrationDate;
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+    return Math.floor(diffTime / (1000 * 60 * 60 * 24));
   };
 
   const calculateStreak = (stats) => {
@@ -111,19 +103,16 @@ function Profile() {
     return library.reduce((total, book) => {
       const bookId = book.googleBooksId || book.id;
       const progress = progressMap[bookId];
-      const pagesRead = progress?.pagesRead || 0;
-      return total + pagesRead;
+      return total + (progress?.pagesRead || 0);
     }, 0);
   };
 
   const calculateCompletedPagesRead = (library, progressMap) => {
     return library.reduce((total, book) => {
-      const status = book.status || "in_progress";
-      if (status !== "completed") return total;
+      if ((book.status || "in_progress") !== "completed") return total;
       const bookId = book.googleBooksId || book.id;
       const progress = progressMap[bookId];
-      const pagesRead = progress?.pagesRead || 0;
-      return total + pagesRead;
+      return total + (progress?.pagesRead || 0);
     }, 0);
   };
 
@@ -165,18 +154,15 @@ function Profile() {
           library.map(async (book) => {
             const bookId = book.googleBooksId || book.id;
             try {
-              const progress = await apiFetch(`/progress/${bookId}`);
-              progressMap[bookId] = progress;
+              progressMap[bookId] = await apiFetch(`/progress/${bookId}`);
             } catch {
               progressMap[bookId] = { pagesRead: 0, totalMinutes: 0 };
             }
           })
       );
 
-      const totalPages = calculateTotalPagesRead(library, progressMap);
-      const completedPages = calculateCompletedPagesRead(library, progressMap);
-      setTotalPagesRead(totalPages);
-      setCompletedPagesRead(completedPages);
+      setTotalPagesRead(calculateTotalPagesRead(library, progressMap));
+      setCompletedPagesRead(calculateCompletedPagesRead(library, progressMap));
 
       const counts = { completed: 0, in_progress: 0, planned: 0 };
       library.forEach((book) => {
@@ -193,9 +179,7 @@ function Profile() {
       setStats(s);
       setAchievementData(a);
       setReminders(r);
-
-      const streak = calculateStreak(s);
-      setComputedStreak(streak);
+      setComputedStreak(calculateStreak(s));
 
       let createdAt = user?.createdAt;
       if (!createdAt) {
@@ -212,10 +196,7 @@ function Profile() {
           console.warn("Не вдалося отримати дату реєстрації", err);
         }
       }
-      if (createdAt) {
-        const days = getDaysSinceRegistration(createdAt);
-        setDaysRegistered(days);
-      }
+      if (createdAt) setDaysRegistered(getDaysSinceRegistration(createdAt));
     } catch (err) {
       console.error(err);
       if (err.status === 401) {
@@ -248,7 +229,6 @@ function Profile() {
     }
   }
 
-  // Завантаження аватара
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -265,10 +245,9 @@ function Profile() {
       const res = await apiFetch("/avatar", {
         method: "POST",
         body: formData,
-        headers: {}, // без Content-Type
+        headers: {},
       });
       setAvatar(res.avatar);
-      // Оновити контекст
       if (user) {
         const updatedUser = { ...user, avatar: res.avatar };
         localStorage.setItem("user", JSON.stringify(updatedUser));
@@ -300,9 +279,7 @@ function Profile() {
     }
   };
 
-  if (loadingAuth) {
-    return <div className="page">Завантаження...</div>;
-  }
+  if (loadingAuth) return <div className="page">Завантаження...</div>;
 
   if (!isAuthenticated) {
     return (
@@ -318,128 +295,144 @@ function Profile() {
   }
 
   return (
-      <div className="page">
-        <h1>Профіль</h1>
+      <div className="profile-page">
+        {/* --- Header with Avatar and Main Stats --- */}
+        <div className="profile-header">
+          <div className="profile-avatar-wrapper">
+            <div className="profile-avatar-large">
+              {avatarPreview ? (
+                  <img src={avatarPreview} alt="Preview" />
+              ) : avatar ? (
+                  <img src={avatar} alt={user?.name} />
+              ) : (
+                  <span className="avatar-placeholder">{user?.name?.charAt(0).toUpperCase() || "?"}</span>
+              )}
+            </div>
+            <div className="avatar-actions">
+              <label className="btn btn-outline btn-sm">
+                Змінити
+                <input type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: "none" }} />
+              </label>
+              {avatarFile && (
+                  <button className="btn btn-primary btn-sm" onClick={uploadAvatar} disabled={uploadingAvatar}>
+                    {uploadingAvatar ? "..." : "Зберегти"}
+                  </button>
+              )}
+              {avatar && !avatarFile && (
+                  <button className="btn btn-outline btn-sm" onClick={deleteAvatar}>Видалити</button>
+              )}
+            </div>
+          </div>
 
-        {/* Аватар */}
-        <div className="profile-avatar-section">
-          <div className="avatar-container">
-            {avatarPreview ? (
-                <img src={avatarPreview} alt="Preview" className="profile-avatar" />
-            ) : avatar ? (
-                <img src={avatar} alt={user?.name} className="profile-avatar" />
-            ) : (
-                <div className="profile-avatar-placeholder">
-                  {user?.name?.charAt(0).toUpperCase() || "?"}
+          <div className="profile-info">
+            <h1 className="profile-name">{user?.name}</h1>
+            <p className="profile-email">{user?.email}</p>
+            <p className="profile-joined">
+              На ReadFlix з {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : "—"}
+            </p>
+          </div>
+
+          <div className="profile-highlight-stats">
+            <div className="highlight-stat">
+              <span className="stat-label">Прочитано сторінок</span>
+              <span className="stat-number">{totalPagesRead}</span>
+            </div>
+            <div className="highlight-stat">
+              <span className="stat-label">Рівень</span>
+              <span className="stat-number">{achievementData.level}</span>
+            </div>
+            <div className="highlight-stat">
+              <span className="stat-label">Серія днів</span>
+              <span className="stat-number">{computedStreak}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* --- Main Content Grid --- */}
+        <div className="profile-grid">
+          {/* Left Column */}
+          <div className="profile-left">
+            <section className="profile-card">
+              <h3>Прогрес читання</h3>
+              <ProgressChart data={stats} />
+            </section>
+
+            <section className="profile-card">
+              <h3>Досягнення</h3>
+              <div className="achievements-grid">
+                {achievementData.achievements.map((item) => (
+                    <AchievementBadge key={item.id} achievement={item} />
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* Right Column */}
+          <div className="profile-right">
+            <section className="profile-card stats-card">
+              <h3>Статистика бібліотеки</h3>
+              <div className="stats-grid-vertical">
+                <div className="stat-row">
+                  <span>Прочитано книг</span>
+                  <strong>{bookCounts.completed}</strong>
                 </div>
-            )}
-          </div>
-          <div className="avatar-controls">
-            <label className="btn btn-outline">
-              Обрати файл
-              <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarChange}
-                  style={{ display: "none" }}
-              />
-            </label>
-            {avatarFile && (
-                <button className="btn btn-primary" onClick={uploadAvatar} disabled={uploadingAvatar}>
-                  {uploadingAvatar ? "Завантаження..." : "Зберегти"}
+                <div className="stat-row">
+                  <span>В процесі</span>
+                  <strong>{bookCounts.in_progress}</strong>
+                </div>
+                <div className="stat-row">
+                  <span>В планах</span>
+                  <strong>{bookCounts.planned}</strong>
+                </div>
+                <div className="stat-row">
+                  <span>Сторінок у прочитаних</span>
+                  <strong>{completedPagesRead}</strong>
+                </div>
+                <div className="stat-row">
+                  <span>Днів з реєстрації</span>
+                  <strong>{daysRegistered}</strong>
+                </div>
+              </div>
+            </section>
+
+            <section className="profile-card settings-card">
+              <h3>Налаштування</h3>
+              <label className="privacy-toggle">
+                <input
+                    type="checkbox"
+                    checked={isProfilePublic}
+                    onChange={toggleProfilePublic}
+                    disabled={updatingPrivacy}
+                />
+                <span>Відкритий профіль (інші бачать статистику та досягнення)</span>
+              </label>
+            </section>
+
+            <section className="profile-card reminders-card">
+              <h3>Нагадування</h3>
+              <div className="reminder-form">
+                <input
+                    type="time"
+                    value={reminderTime}
+                    onChange={(e) => setReminderTime(e.target.value)}
+                    className="time-input"
+                />
+                <button className="btn btn-primary btn-sm" onClick={addReminder}>
+                  Додати
                 </button>
-            )}
-            {avatar && !avatarFile && (
-                <button className="btn btn-outline" onClick={deleteAvatar}>
-                  Видалити
-                </button>
-            )}
+              </div>
+              <div className="reminders-list">
+                {reminders.length === 0 ? (
+                    <p className="muted">Немає нагадувань</p>
+                ) : (
+                    reminders.map((reminder) => (
+                        <ReminderCard key={reminder.id} reminder={reminder} onDelete={deleteReminder} />
+                    ))
+                )}
+              </div>
+            </section>
           </div>
         </div>
-
-        {/* Налаштування приватності */}
-        <div className="profile-settings" style={{ marginBottom: "1.5rem", background: "#1a1a1a", padding: "1rem", borderRadius: "8px" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
-            <input
-                type="checkbox"
-                checked={isProfilePublic}
-                onChange={toggleProfilePublic}
-                disabled={updatingPrivacy}
-            />
-            <span>Відкритий профіль (інші користувачі можуть бачити вашу статистику та досягнення)</span>
-          </label>
-        </div>
-
-        <div className="profile-stats">
-          <div className="stat-box">
-            <span>Прочитано сторінок (всього): </span>
-            <strong>{totalPagesRead}</strong>
-          </div>
-          <div className="stat-box">
-            <span>Рівень </span>
-            <strong>{achievementData.level}</strong>
-          </div>
-          <div className="stat-box">
-            <span>Серія днів (читання) </span>
-            <strong>{computedStreak} дн.</strong>
-          </div>
-        </div>
-
-        <div className="profile-stats" style={{ marginBottom: "1rem" }}>
-          <div className="stat-box">
-            <span>Днів з реєстрації: </span>
-            <strong>{daysRegistered}</strong>
-          </div>
-          <div className="stat-box">
-            <span>Сторінок у прочитаних книгах: </span>
-            <strong>{completedPagesRead}</strong>
-          </div>
-        </div>
-
-        <div className="profile-stats" style={{ marginBottom: "2rem" }}>
-          <div className="stat-box">
-            <span>Прочитано книг </span>
-            <strong>{bookCounts.completed}</strong>
-          </div>
-          <div className="stat-box">
-            <span>В процесі </span>
-            <strong>{bookCounts.in_progress}</strong>
-          </div>
-          <div className="stat-box">
-            <span>В планах </span>
-            <strong>{bookCounts.planned}</strong>
-          </div>
-        </div>
-
-        <ProgressChart data={stats} />
-
-        <section className="row-section">
-          <h2>Досягнення</h2>
-          <div className="achievements-grid">
-            {achievementData.achievements.map((item) => (
-                <AchievementBadge key={item.id} achievement={item} />
-            ))}
-          </div>
-        </section>
-
-        <section className="row-section">
-          <h2>Нагадування</h2>
-          <div className="reminder-form">
-            <input
-                type="time"
-                value={reminderTime}
-                onChange={(e) => setReminderTime(e.target.value)}
-            />
-            <button className="btn btn-primary" onClick={addReminder}>
-              Додати нагадування
-            </button>
-          </div>
-          <div className="reminders-grid">
-            {reminders.map((reminder) => (
-                <ReminderCard key={reminder.id} reminder={reminder} onDelete={deleteReminder} />
-            ))}
-          </div>
-        </section>
       </div>
   );
 }

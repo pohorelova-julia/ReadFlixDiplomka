@@ -1343,3 +1343,290 @@ body {
   width: 100%;
   height: 100%;
 }
+
+/* ===== Оновлена сторінка профілю ===== */
+.profile-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  background: #141414;
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid #2a2a2a;
+  flex-wrap: wrap;
+}
+
+.profile-avatar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-avatar-large {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1f1f1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #e50914;
+}
+
+.profile-avatar-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar-large .avatar-placeholder {
+  font-size: 3.5rem;
+  font-weight: bold;
+  color: #e50914;
+  text-transform: uppercase;
+}
+
+.avatar-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.profile-name {
+  font-size: 2.2rem;
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+
+.profile-email {
+  color: #aaa;
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.profile-joined {
+  color: #777;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.profile-highlight-stats {
+  display: flex;
+  gap: 2rem;
+  background: #0f0f0f;
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  border: 1px solid #2a2a2a;
+  margin-left: auto;
+}
+
+.highlight-stat {
+  text-align: center;
+}
+
+.highlight-stat .stat-label {
+  display: block;
+  color: #aaa;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.highlight-stat .stat-number {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #e50914;
+  line-height: 1;
+}
+
+/* Grid layout */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 2rem;
+}
+
+.profile-left,
+.profile-right {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.profile-card {
+  background: #141414;
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid #2a2a2a;
+}
+
+.profile-card h3 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #fff;
+  border-bottom: 1px solid #2a2a2a;
+  padding-bottom: 0.75rem;
+}
+
+/* Статистика вертикальними рядками */
+.stats-grid-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+}
+
+.stat-row span {
+  color: #ccc;
+}
+
+.stat-row strong {
+  font-size: 1.3rem;
+  color: #e50914;
+}
+
+/* Налаштування приватності */
+.privacy-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  color: #ddd;
+}
+
+.privacy-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #e50914;
+}
+
+/* Нагадування */
+.reminder-form {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.time-input {
+  flex: 1;
+  padding: 0.6rem;
+  background: #1f1f1f;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  color: white;
+}
+
+.reminders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Картка досягнення (оновлення) */
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.achievement-badge {
+  background: #1f1f1f;
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border: 1px solid #333;
+  transition: transform 0.2s;
+}
+
+.achievement-badge:hover {
+  transform: translateY(-2px);
+  border-color: #e50914;
+}
+
+.achievement-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.achievement-content h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.achievement-content p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #aaa;
+}
+
+.achievement-unlocked {
+  background: #1e1a1a;
+  border-color: #e50914;
+}
+
+.achievement-locked {
+  opacity: 0.6;
+}
+
+/* Адаптивність для профілю */
+@media (max-width: 900px) {
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .profile-highlight-stats {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-page {
+    padding: 1rem;
+  }
+
+  .profile-highlight-stats {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .highlight-stat .stat-number {
+    font-size: 1.8rem;
+  }
+}
