@@ -9,87 +9,114 @@ function readDB() {
   return JSON.parse(fs.readFileSync(dbPath, "utf-8"));
 }
 
-function mapBook(item) {
+// Трансформація даних Gutendex -> наш формат
+function transformGutendexBook(book) {
   return {
-    id: item.id,
-    title: item.volumeInfo?.title || "Без назви",
-    authors: item.volumeInfo?.authors || ["Невідомий автор"],
-    description: item.volumeInfo?.description || "Опис відсутній",
-    image: item.volumeInfo?.imageLinks?.thumbnail || "https://via.placeholder.com/128x190?text=No+Cover",
-    publishedDate: item.volumeInfo?.publishedDate || "",
-    categories: item.volumeInfo?.categories || [],
-    pageCount: item.volumeInfo?.pageCount || 0,
-    publisher: item.volumeInfo?.publisher || "",
-    language: item.volumeInfo?.language || "",
-    previewLink: item.volumeInfo?.previewLink || "",
-    averageRating: item.volumeInfo?.averageRating || 0,
-    ratingsCount: item.volumeInfo?.ratingsCount || 0
+    id: String(book.id),
+    title: book.title,
+    authors: book.authors?.map(a => a.name) || ["Невідомий автор"],
+    description: book.subjects?.slice(0, 3).join(", ") || "Опис відсутній",
+    cover: `https://www.gutenberg.org/cache/epub/${book.id}/pg${book.id}.cover.medium.jpg`,
+    pageCount: 0,
+    language: book.languages?.[0] || "en",
+    downloadLink: book.formats?.["text/plain"] || null,
+    subjects: book.subjects || [],
   };
 }
 
-// Основний маршрут для українських книг
-router.get("/ukrainian", async (req, res) => {
-  const searchQuery = req.query.q || "сучасна українська проза";
-  try {
-    const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(searchQuery)}+subject:fiction&langRestrict=uk&maxResults=30`;
-    const response = await fetch(url);
-    const data = await response.json();
+async function searchGutendex(queryParams) {
+  const url = `https://gutendex.com/books?${queryParams}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  return data.results.map(transformGutendexBook);
+}
 
-    if (!data.items) {
-      return res.status(404).json([]);
-    }
-
-    const filteredBooks = data.items.filter(item => {
-      const categories = item.volumeInfo?.categories || [];
-      return categories.some(cat =>
-          cat.toLowerCase().includes("fiction") ||
-          cat.toLowerCase().includes("novel") ||
-          cat.toLowerCase().includes("story") ||
-          cat.toLowerCase().includes("prose") ||
-          cat.toLowerCase().includes("romance") ||
-          cat.toLowerCase().includes("fantasy") ||
-          cat.toLowerCase().includes("mystery") ||
-          cat.toLowerCase().includes("thriller")
-      );
-    });
-
-    const booksToMap = filteredBooks.length ? filteredBooks : data.items;
-    const books = booksToMap.slice(0, 20).map(mapBook);
-    res.json(books);
-  } catch (error) {
-    console.error("Помилка при отриманні українських книг:", error);
-    res.status(500).json([]);
-  }
-});
-
-// Пошук з аналогічним фільтром
+// Пошук за текстом
 router.get("/search", async (req, res) => {
   const q = req.query.q || "";
   if (!q.trim()) return res.json([]);
   try {
-    const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}+subject:fiction&langRestrict=uk&maxResults=24`;
-    const response = await fetch(url);
-    const data = await response.json();
-    const books = (data.items || []).map(mapBook);
+    const params = new URLSearchParams({
+      search: q,
+      languages: "uk,en",
+    });
+    const books = await searchGutendex(params.toString());
     res.json(books);
-  } catch (error) {
-    console.error("Помилка пошуку:", error);
+  } catch (err) {
+    console.error("Помилка пошуку Gutendex:", err);
     res.status(500).json([]);
   }
 });
 
-// Отримання однієї книги
-router.get("/:id", async (req, res) => {
+// Книги за жанром (topic)
+router.get("/genre/:genre", async (req, res) => {
+  const genre = req.params.genre;
   try {
-    const response = await fetch(`https://www.googleapis.com/books/v1/volumes/${req.params.id}`);
-    const item = await response.json();
-    res.json(mapBook(item));
-  } catch (error) {
+    const params = new URLSearchParams({
+      topic: genre,
+      languages: "uk,en",
+    });
+    const books = await searchGutendex(params.toString());
+    res.json(books);
+  } catch (err) {
+    console.error(`Помилка завантаження жанру ${genre}:`, err);
+    res.status(500).json([]);
+  }
+});
+
+// Рекомендації – популярні книги
+router.get("/recommendations", async (req, res) => {
+  try {
+    const params = new URLSearchParams({
+      sort: "popular",
+      languages: "uk,en",
+    });
+    const books = await searchGutendex(params.toString());
+    res.json(books.slice(0, 20));
+  } catch (err) {
+    console.error("Помилка рекомендацій:", err);
+    res.status(500).json([]);
+  }
+});
+
+// Отримання однієї книги за ID
+router.get("/:id", async (req, res) => {
+  const id = req.params.id;
+  try {
+    const url = `https://gutendex.com/books/${id}`;
+    const response = await fetch(url);
+    const book = await response.json();
+    if (!book || !book.id) {
+      return res.status(404).json({ message: "Книгу не знайдено" });
+    }
+    res.json(transformGutendexBook(book));
+  } catch (err) {
+    console.error("Помилка отримання книги:", err);
     res.status(500).json({ message: "Помилка завантаження книги" });
   }
 });
 
-// НОВИЙ МАРШРУТ – статистика книги за статусами
+// Отримання тексту книги для читання
+router.get("/:id/content", async (req, res) => {
+  const id = req.params.id;
+  try {
+    const metaUrl = `https://gutendex.com/books/${id}`;
+    const metaRes = await fetch(metaUrl);
+    const book = await metaRes.json();
+    const txtUrl = book.formats?.["text/plain"];
+    if (!txtUrl) {
+      return res.status(404).json({ message: "Текст цієї книги не доступний для читання онлайн" });
+    }
+    const textRes = await fetch(txtUrl);
+    const text = await textRes.text();
+    res.json({ content: text });
+  } catch (err) {
+    console.error("Помилка отримання тексту книги:", err);
+    res.status(500).json({ message: "Не вдалося завантажити текст" });
+  }
+});
+
+// Статистика книги в бібліотеках (без змін)
 router.get("/:id/library-stats", (req, res) => {
   const bookId = req.params.id;
   const db = readDB();
@@ -99,7 +126,7 @@ router.get("/:id/library-stats", (req, res) => {
     total: 0,
     in_progress: 0,
     completed: 0,
-    planned: 0
+    planned: 0,
   };
 
   library.forEach(entry => {

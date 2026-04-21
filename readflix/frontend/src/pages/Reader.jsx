@@ -1,111 +1,69 @@
 // frontend/src/pages/Reader.jsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import ePub from "epubjs";
 import { apiFetch } from "../services/api";
 import NotesPanel from "../components/NotesPanel";
 import { useAuth } from "../context/AuthContext";
 
 function Reader() {
-  const { id } = useParams(); // це googleBooksId
+  const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const viewerRef = useRef(null);
-  const renditionRef = useRef(null);
+  const contentRef = useRef(null);
 
+  const [book, setBook] = useState(null);
+  const [content, setContent] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [notes, setNotes] = useState([]);
   const [progressPercent, setProgressPercent] = useState(0);
-  const [epubUrl, setEpubUrl] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [bookInfo, setBookInfo] = useState(null);
+  const [savingProgress, setSavingProgress] = useState(false);
 
   useEffect(() => {
-    async function fetchBookInfo() {
+    async function loadBookAndContent() {
+      if (!user) {
+        alert("Увійдіть, будь ласка");
+        navigate("/login");
+        return;
+      }
       try {
-        const libraryBooks = await apiFetch("/library");
-        const book = libraryBooks.find(b => b.googleBooksId === id);
-        if (book) {
-          setBookInfo(book);
-          if (book.filePath) {
-            setEpubUrl(`http://localhost:5000${book.filePath}`);
-          } else {
-            console.warn("Немає файлу для цієї книги");
-          }
-        } else {
-          alert("Книгу не знайдено у вашій бібліотеці");
-          navigate("/library");
-        }
+        const bookData = await apiFetch(`/books/${id}`);
+        setBook(bookData);
+        const contentData = await apiFetch(`/books/${id}/content`);
+        setContent(contentData.content);
       } catch (err) {
         console.error(err);
+        setError(err.message || "Не вдалося завантажити книгу");
       } finally {
         setLoading(false);
       }
     }
-    if (user) {
-      fetchBookInfo();
-    } else {
-      alert("Увійдіть, будь ласка");
-      navigate("/login");
-    }
+    loadBookAndContent();
   }, [id, user, navigate]);
 
   useEffect(() => {
-    if (epubUrl) {
-      initReader();
-    }
-  }, [epubUrl]);
+    if (user && id) loadNotes();
+  }, [id, user]);
 
   useEffect(() => {
-    if (user && bookInfo) {
-      loadNotes();
+    if (!loading && contentRef.current && book) {
+      const savedPercent = localStorage.getItem(`reading_progress_${id}`);
+      if (savedPercent) {
+        const percent = parseFloat(savedPercent);
+        const scrollHeight = contentRef.current.scrollHeight - contentRef.current.clientHeight;
+        contentRef.current.scrollTop = (percent / 100) * scrollHeight;
+        setProgressPercent(percent);
+      }
     }
-  }, [bookInfo, user]);
+  }, [loading, id, book]);
 
   async function loadNotes() {
     try {
-      const data = await apiFetch(`/notes/${bookInfo.googleBooksId}`);
+      const data = await apiFetch(`/notes/${id}`);
       setNotes(data);
     } catch (error) {
-      console.error(error);
+      console.error("Помилка завантаження нотаток", error);
     }
-  }
-
-  function initReader() {
-    if (!viewerRef.current || !epubUrl) return;
-    viewerRef.current.innerHTML = "";
-
-    const book = ePub(epubUrl);
-    const rendition = book.renderTo(viewerRef.current, {
-      width: "100%",
-      height: "100%"
-    });
-
-    rendition.display();
-    renditionRef.current = rendition;
-
-    rendition.on("relocated", async (location) => {
-      const percentage = location?.start?.percentage
-          ? Math.round(location.start.percentage * 100)
-          : 0;
-      setProgressPercent(percentage);
-
-      if (user && bookInfo) {
-        try {
-          await apiFetch("/progress", {
-            method: "POST",
-            body: JSON.stringify({
-              bookId: bookInfo.googleBooksId,
-              progressPercent: percentage,
-              currentPage: percentage,
-              minutesRead: 10,
-              format: "epub"
-            })
-          });
-        } catch (error) {
-          console.error(error);
-        }
-      }
-    });
   }
 
   async function addNote(text) {
@@ -113,11 +71,7 @@ function Reader() {
     try {
       const note = await apiFetch("/notes", {
         method: "POST",
-        body: JSON.stringify({
-          bookId: bookInfo.googleBooksId,
-          text,
-          location: `${progressPercent}%`
-        })
+        body: JSON.stringify({ bookId: id, text, location: `${progressPercent}%` }),
       });
       setNotes((prev) => [note, ...prev]);
     } catch (error) {
@@ -135,37 +89,65 @@ function Reader() {
     }
   }
 
-  function prevPage() {
-    renditionRef.current?.prev();
-  }
+  const handleScroll = async () => {
+    if (!contentRef.current || savingProgress) return;
+    const element = contentRef.current;
+    const scrollTop = element.scrollTop;
+    const scrollHeight = element.scrollHeight - element.clientHeight;
+    const percent = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+    setProgressPercent(Math.round(percent));
+    localStorage.setItem(`reading_progress_${id}`, percent.toString());
 
-  function nextPage() {
-    renditionRef.current?.next();
-  }
+    if (user && book) {
+      setSavingProgress(true);
+      try {
+        await apiFetch("/progress", {
+          method: "POST",
+          body: JSON.stringify({ bookId: id, pagesRead: Math.round(percent), totalMinutes: 0 }),
+        });
+      } catch (err) {
+        console.error("Помилка збереження прогресу", err);
+      } finally {
+        setSavingProgress(false);
+      }
+    }
+  };
 
-  if (loading) {
-    return <div className="page"><p>Завантаження...</p></div>;
-  }
+  useEffect(() => {
+    const ref = contentRef.current;
+    if (!ref) return;
+    let timeout;
+    const debouncedScroll = () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(handleScroll, 1000);
+    };
+    ref.addEventListener("scroll", debouncedScroll);
+    return () => {
+      ref.removeEventListener("scroll", debouncedScroll);
+      clearTimeout(timeout);
+    };
+  }, [user, book, id, savingProgress]);
 
-  if (!epubUrl) {
-    return (
-        <div className="page">
-          <p>Для цієї книги ще немає завантаженого EPUB-файлу. Будь ласка, завантажте його через адмін-панель та прив'яжіть до книги.</p>
-        </div>
-    );
-  }
+  if (loading) return <div className="reader-container">Завантаження книги...</div>;
+  if (error) return <div className="reader-container error">{error}</div>;
+  if (!book || !content) return <div className="reader-container">Немає тексту для читання.</div>;
 
   return (
       <div className="reader-page">
         <div className="reader-toolbar">
           <div className="reader-actions">
-            <button className="btn btn-secondary" onClick={prevPage}>← Назад</button>
-            <button className="btn btn-primary" onClick={nextPage}>Далі →</button>
+            <button className="btn btn-secondary" onClick={() => navigate(`/book/${id}`)}>← Назад до книги</button>
           </div>
           <p className="muted">Прогрес: {progressPercent}%</p>
         </div>
         <div className="reader-layout">
-          <div ref={viewerRef} className="reader-viewer" />
+          <div
+              ref={contentRef}
+              className="reader-viewer-text"
+              style={{ height: "80vh", overflowY: "auto", padding: "1rem", background: "#fef9e6", color: "#2c2c2c", fontFamily: "Georgia, serif", fontSize: "1.2rem", lineHeight: "1.7", borderRadius: "12px" }}
+          >
+            <pre className="book-text" style={{ whiteSpace: "pre-wrap", fontFamily: "inherit" }}>{content}</pre>
+          </div>
           <NotesPanel notes={notes} addNote={addNote} onDelete={deleteNote} />
         </div>
       </div>

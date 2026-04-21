@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { apiFetch } from "../services/api";
+import BookCard from "./BookCard";
 
 export default function SearchBooks() {
     const [query, setQuery] = useState("");
@@ -9,8 +11,7 @@ export default function SearchBooks() {
         if (!query.trim()) return;
         setLoading(true);
         try {
-            const res = await fetch(`http://localhost:5000/api/books/search?q=${encodeURIComponent(query)}`);
-            const data = await res.json();
+            const data = await apiFetch(`/books/search?q=${encodeURIComponent(query)}`);
             setBooks(data);
         } catch (err) {
             console.error(err);
@@ -21,30 +22,15 @@ export default function SearchBooks() {
     };
 
     return (
-        <div>
-            <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Назва української книги або автор"
-            />
-            <button onClick={handleSearch}>Шукати</button>
-
+        <div className="search-books">
+            <div className="search-bar">
+                <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Назва книги або автор..." onKeyPress={(e) => e.key === "Enter" && handleSearch()} />
+                <button onClick={handleSearch}>Шукати</button>
+            </div>
             {loading && <p>Завантаження...</p>}
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "20px" }}>
+            <div className="search-results-grid">
                 {books.map((book) => (
-                    <div key={book.id} style={{ width: "150px" }}>
-                        <img
-                            src={book.image}
-                            alt={book.title}
-                            style={{ width: "100%", height: "auto" }}
-                            onError={(e) => (e.target.src = "/no-cover.png")}
-                        />
-                        <h4>{book.title}</h4>
-                        <p>{book.authors?.join(", ") || "Невідомий автор"}</p>
-                        <p>{book.pageCount} стор.</p>
-                    </div>
+                    <BookCard key={book.id} book={book} />
                 ))}
             </div>
         </div>

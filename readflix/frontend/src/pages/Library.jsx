@@ -13,7 +13,7 @@ function Library() {
   const [selectedBook, setSelectedBook] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loadingAuth, setLoadingAuth] = useState(true);
-  const [filterStatus, setFilterStatus] = useState("all"); // all, in_progress, completed, planned
+  const [filterStatus, setFilterStatus] = useState("all");
 
   function formatTime(minutes) {
     const hours = Math.floor(minutes / 60);
@@ -75,27 +75,14 @@ function Library() {
     }
   }
 
-  function handleBookClick(book) {
+  // Оновлена функція читання – використовуємо navigate замість window.open
+  function handleReadBook(book) {
     if (book.googleBooksId) {
-      navigate(`/book/${book.googleBooksId}`);
-    } else {
-      alert("Для цієї книги немає сторінки деталей");
-    }
-  }
-
-  async function handleReadBook(book) {
-    if (book.googleBooksId) {
-      try {
-        const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${book.googleBooksId}`);
-        const data = await res.json();
-        const previewLink = data.volumeInfo?.previewLink;
-        if (previewLink) window.open(previewLink, "_blank");
-        else alert("Для цієї книги немає попереднього перегляду в Google Books");
-      } catch {
-        alert("Не вдалося отримати посилання для читання");
-      }
+      // Книга з Gutendex – текстовий рідер
+      navigate(`/reader/${book.googleBooksId}`);
     } else if (book.filePath && book.type === "pdf") {
-      window.open(`http://localhost:5000${book.filePath}`, "_blank");
+      // Завантажений PDF – вбудований PdfReader
+      navigate(`/pdf-reader/${book.id}`);
     } else {
       alert("Немає способу прочитати цю книгу");
     }
@@ -112,14 +99,12 @@ function Library() {
     setShowProgressModal(true);
   };
 
-  // Оновлення статусу книги
   async function updateBookStatus(bookId, newStatus) {
     try {
       await apiFetch(`/library/${bookId}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status: newStatus }),
       });
-      // Оновлюємо локальний стан
       setBooks(prevBooks =>
           prevBooks.map(b => (b.id === bookId ? { ...b, status: newStatus } : b))
       );
@@ -129,7 +114,6 @@ function Library() {
     }
   }
 
-  // Фільтрація книг
   const filteredBooks = books.filter(book => {
     if (filterStatus === "all") return true;
     return book.status === filterStatus;
@@ -155,7 +139,6 @@ function Library() {
         <h1>Моя Бібліотека</h1>
         <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>Додати книгу</button>
 
-        {/* Кнопки фільтрації */}
         <div className="library-filters" style={{ margin: "20px 0", display: "flex", gap: "10px" }}>
           <button className={`btn ${filterStatus === 'all' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('all')}>Всі</button>
           <button className={`btn ${filterStatus === 'in_progress' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('in_progress')}>В процесі</button>
@@ -172,26 +155,24 @@ function Library() {
               {filteredBooks.map((b) => {
                 const percent = getPercent(b);
                 const timeSpent = formatTime(b.totalMinutes || 0);
+                const detailUrl = b.googleBooksId ? `/book/${b.googleBooksId}` : `/library-book/${b.id}`;
                 return (
                     <div key={b.id} className="library-card">
                       {b.cover ? (
-                          <div onClick={() => b.googleBooksId && handleBookClick(b)} style={{ cursor: b.googleBooksId ? "pointer" : "default" }}>
+                          <Link to={detailUrl}>
                             <img src={b.cover} className="library-cover" alt={b.title} referrerPolicy="no-referrer" />
-                          </div>
+                          </Link>
                       ) : (
-                          <div className="library-cover-placeholder"><span>📖</span></div>
+                          <Link to={detailUrl}>
+                            <div className="library-cover-placeholder"><span>📖</span></div>
+                          </Link>
                       )}
 
-                      {b.googleBooksId ? (
-                          <h3 onClick={() => handleBookClick(b)} style={{ cursor: "pointer", color: "#007bff", textDecoration: "underline" }}>
-                            {b.title}
-                          </h3>
-                      ) : (
-                          <h3>{b.title}</h3>
-                      )}
+                      <Link to={detailUrl} style={{ textDecoration: "none", color: "white" }}>
+                        <h3>{b.title}</h3>
+                      </Link>
                       <p>{b.author}</p>
 
-                      {/* Випадаючий список для статусу */}
                       <select
                           value={b.status || "in_progress"}
                           onChange={(e) => updateBookStatus(b.id, e.target.value)}

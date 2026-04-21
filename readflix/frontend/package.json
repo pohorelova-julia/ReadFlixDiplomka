@@ -12,6 +12,7 @@
     "pdfjs-dist": "^4.6.82",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-pdf": "^10.4.1",
     "react-router-dom": "^6.26.1",
     "recharts": "^2.12.7"
   },

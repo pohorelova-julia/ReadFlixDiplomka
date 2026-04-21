@@ -1,9 +1,8 @@
-// frontend/src/pages/BookPage.jsx
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import BookLibraryStats from "../components/BookLibraryStats";
-import CommentsSection from "../components/CommentsSection"; // ДОДАНО
+import CommentsSection from "../components/CommentsSection";
 
 function BookPage() {
     const { id } = useParams();
@@ -25,23 +24,10 @@ function BookPage() {
     useEffect(() => {
         async function loadBook() {
             try {
-                const res = await fetch(`https://www.googleapis.com/books/v1/volumes/${id}`);
-                const item = await res.json();
-                const mappedBook = {
-                    id: item.id,
-                    title: item.volumeInfo?.title || "Без назви",
-                    authors: item.volumeInfo?.authors || ["Невідомий автор"],
-                    description: item.volumeInfo?.description || "Опис відсутній",
-                    image: item.volumeInfo?.imageLinks?.thumbnail || "https://via.placeholder.com/128x190?text=No+Cover",
-                    publishedDate: item.volumeInfo?.publishedDate || "",
-                    categories: item.volumeInfo?.categories || [],
-                    pageCount: item.volumeInfo?.pageCount || 0,
-                    language: item.volumeInfo?.language || "",
-                    previewLink: item.volumeInfo?.previewLink || "",
-                };
-                setBook(mappedBook);
-            } catch (error) {
-                console.error(error);
+                const data = await apiFetch(`/books/${id}`);
+                setBook(data);
+            } catch (err) {
+                console.error("Помилка завантаження книги", err);
             }
         }
         loadBook();
@@ -80,7 +66,7 @@ function BookPage() {
                     title: book.title,
                     author: book.authors?.[0] || "Невідомий автор",
                     pages: book.pageCount || 0,
-                    cover: book.image,
+                    cover: book.cover,
                     googleBooksId: book.id,
                     type: "online",
                 }),
@@ -88,9 +74,8 @@ function BookPage() {
             alert(`Книга "${book.title}" додана до вашої бібліотеки!`);
             setStatsKey(prev => prev + 1);
         } catch (err) {
-            if (err.status === 409) {
-                alert("Ця книга вже є у вашій бібліотеці");
-            } else if (err.status === 401) {
+            if (err.status === 409) alert("Ця книга вже є у вашій бібліотеці");
+            else if (err.status === 401) {
                 alert("Сесія закінчилась. Увійдіть знову.");
                 localStorage.removeItem("token");
                 setIsAuthenticated(false);
@@ -104,10 +89,7 @@ function BookPage() {
     }
 
     async function startReading() {
-        if (book.previewLink) {
-            window.open(book.previewLink, '_blank');
-            return;
-        }
+        // Для Gutendex книг – додаємо в бібліотеку, якщо ще ні, і відкриваємо текстовий рідер
         try {
             await apiFetch("/library", {
                 method: "POST",
@@ -115,7 +97,7 @@ function BookPage() {
                     title: book.title,
                     author: book.authors?.[0] || "Unknown",
                     pages: book.pageCount || 0,
-                    cover: book.image,
+                    cover: book.cover,
                     googleBooksId: book.id,
                     type: "online",
                 }),
@@ -176,18 +158,14 @@ function BookPage() {
         : 0;
 
     if (!book) {
-        return (
-            <div className="page">
-                <p className="loading">Завантаження книги...</p>
-            </div>
-        );
+        return <div className="page"><p className="loading">Завантаження книги...</p></div>;
     }
 
     return (
         <div className="book-page">
             <div className="book-page-content">
                 <div className="book-page-left">
-                    <img src={book.image} alt={book.title} className="book-page-cover" />
+                    <img src={book.cover} alt={book.title} className="book-page-cover" />
                     <BookLibraryStats bookId={id} key={statsKey} />
                 </div>
                 <div className="book-page-info">
@@ -195,14 +173,12 @@ function BookPage() {
                     <h1>{book.title}</h1>
                     <p className="book-authors">{book.authors?.join(", ")}</p>
                     <div className="book-tags">
-                        <span>{book.publishedDate || "—"}</span>
-                        <span>{book.pageCount || 0} стор.</span>
                         <span>{book.language?.toUpperCase() || "—"}</span>
+                        <span>{book.pageCount || 0} стор.</span>
                     </div>
-                    <div
-                        className="book-description"
-                        dangerouslySetInnerHTML={{ __html: book.description }}
-                    />
+                    <div className="book-description">
+                        <p>{book.description}</p>
+                    </div>
 
                     <div className="progress-stats">
                         <h3>Ваш прогрес читання</h3>
@@ -228,28 +204,13 @@ function BookPage() {
                                 <div className="progress-form">
                                     <label>
                                         Прочитано сторінок:
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max={book.pageCount || undefined}
-                                            value={pagesInput}
-                                            onChange={(e) => setPagesInput(e.target.value)}
-                                        />
+                                        <input type="number" min="0" max={book.pageCount || undefined} value={pagesInput} onChange={(e) => setPagesInput(e.target.value)} />
                                     </label>
                                     <label>
                                         Витрачено часу (хвилини):
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            value={minutesInput}
-                                            onChange={(e) => setMinutesInput(e.target.value)}
-                                        />
+                                        <input type="number" min="0" value={minutesInput} onChange={(e) => setMinutesInput(e.target.value)} />
                                     </label>
-                                    <button
-                                        className="btn btn-primary"
-                                        onClick={saveProgress}
-                                        disabled={savingProgress}
-                                    >
+                                    <button className="btn btn-primary" onClick={saveProgress} disabled={savingProgress}>
                                         {savingProgress ? "Збереження..." : "Оновити прогрес"}
                                     </button>
                                 </div>
@@ -258,20 +219,13 @@ function BookPage() {
                     </div>
 
                     <div className="hero-actions">
-                        <button className="btn btn-primary" onClick={startReading}>
-                            Читати
-                        </button>
-                        <button
-                            className="btn btn-secondary"
-                            onClick={addToLibrary}
-                            disabled={adding}
-                        >
+                        <button className="btn btn-primary" onClick={startReading}>Читати онлайн</button>
+                        <button className="btn btn-secondary" onClick={addToLibrary} disabled={adding}>
                             {adding ? "Додається..." : "Додати до бібліотеки"}
                         </button>
                     </div>
                 </div>
             </div>
-            {/* Секція коментарів */}
             <CommentsSection bookId={id} />
         </div>
     );

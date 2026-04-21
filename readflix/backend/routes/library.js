@@ -122,3 +122,15 @@ router.delete("/:id", auth, (req, res) => {
 });
 
 module.exports = router;
+
+// GET /api/library/:id – отримати конкретну книгу з бібліотеки
+router.get("/:id", auth, (req, res) => {
+  const db = readDB();
+  const book = db.library?.find(
+      (b) => b.id === req.params.id && b.userId === req.user.id
+  );
+  if (!book) {
+    return res.status(404).json({ message: "Книгу не знайдено" });
+  }
+  res.json(book);
+});

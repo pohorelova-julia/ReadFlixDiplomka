@@ -1951,3 +1951,110 @@ body {
 .category-select:focus {
   border-color: #e50914;
 }
+
+/* Стилі для читалки */
+.reader-container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: #fef9e6;
+  border-radius: 20px;
+  color: #2c2c2c;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.reader-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 1rem;
+}
+
+.reader-header h2 {
+  margin: 0.5rem 0 0.2rem;
+  font-size: 1.8rem;
+}
+
+.reader-content {
+  font-family: 'Georgia', serif;
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.book-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+/* Темна тема для читалки (опціонально) */
+@media (prefers-color-scheme: dark) {
+  .reader-container {
+    background: #1e1e1e;
+    color: #e0e0e0;
+  }
+  .reader-header {
+    border-bottom-color: #444;
+  }
+}
+
+/* PDF Reader Styles */
+.pdf-reader-container {
+  padding: 1rem;
+  background: #0b0b0b;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pdf-reader-header {
+  text-align: center;
+  margin-bottom: 1rem;
+  width: 100%;
+}
+
+.pdf-reader-header h2 {
+  margin: 0.5rem 0 0.2rem;
+  color: white;
+}
+
+.pdf-reader-header p {
+  color: #ccc;
+}
+
+.pdf-controls {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  background: #1a1a1a;
+  padding: 0.75rem 1.5rem;
+  border-radius: 40px;
+}
+
+.pdf-controls span {
+  color: white;
+  font-weight: 500;
+  min-width: 120px;
+  text-align: center;
+}
+
+.pdf-viewer {
+  display: flex;
+  justify-content: center;
+  background: #2a2a2a;
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  overflow-x: auto;
+}
+
+.react-pdf__Page {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
