@@ -2,12 +2,14 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
+import { apiFetch } from "../services/api";
 
 function Navbar() {
     const { user, logout, isAdmin } = useAuth();
     const navigate = useNavigate();
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
+    const [warningsCount, setWarningsCount] = useState(0);
 
     useEffect(() => {
         function handleClickOutside(event) {
@@ -19,9 +21,24 @@ function Navbar() {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    useEffect(() => {
+        if (user) {
+            apiFetch("/users/me/warnings")
+                .then(data => setWarningsCount(data.length))
+                .catch(() => setWarningsCount(0));
+        } else {
+            setWarningsCount(0);
+        }
+    }, [user]);
+
     const handleLogout = () => {
         logout();
         navigate("/login");
+        setDropdownOpen(false);
+    };
+
+    const goToWarnings = () => {
+        navigate("/profile#warnings");
         setDropdownOpen(false);
     };
 
@@ -58,11 +75,30 @@ function Navbar() {
                                     userInitial
                                 )}
                             </span>
-                            <span className="user-name">{user.name}</span>
+                            <span className="user-name">
+                                {user.name}
+                                {warningsCount > 0 && (
+                                    <span
+                                        className="warnings-badge"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            goToWarnings();
+                                        }}
+                                        title="Переглянути попередження"
+                                    >
+                                        {warningsCount}
+                                    </span>
+                                )}
+                            </span>
                             <span className={`dropdown-arrow ${dropdownOpen ? "open" : ""}`}>▼</span>
                         </button>
                         {dropdownOpen && (
                             <div className="dropdown-menu">
+                                {warningsCount > 0 && (
+                                    <button className="dropdown-item warning-item-menu" onClick={goToWarnings}>
+                                        ⚠️ Попередження ({warningsCount})
+                                    </button>
+                                )}
                                 <button className="dropdown-item" onClick={handleLogout}>
                                     Вийти
                                 </button>

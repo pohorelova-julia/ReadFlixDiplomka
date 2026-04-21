@@ -1,4 +1,3 @@
-// frontend/src/pages/Admin.jsx
 import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -11,38 +10,52 @@ function Admin() {
     const [users, setUsers] = useState([]);
     const [books, setBooks] = useState([]);
     const [comments, setComments] = useState([]);
-    const [stats, setStats] = useState(null);
+    const [stats, setStats] = useState([]);
+    const [reminders, setReminders] = useState([]);
+    const [friends, setFriends] = useState([]);
+    const [uploads, setUploads] = useState([]);
+    const [summary, setSummary] = useState(null);
+    const [achievements, setAchievements] = useState([]);
+    const [editingAchievement, setEditingAchievement] = useState(null);
+    const [editingBook, setEditingBook] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [blockForm, setBlockForm] = useState({ userId: null, type: 'forever', until: '' });
+    const [warningModal, setWarningModal] = useState({ open: false, userId: null, commentId: null, reason: '' });
 
-    // Захист: якщо не адмін, редирект на головну
     useEffect(() => {
-        if (!isAdmin) {
-            navigate("/");
-        }
+        if (!isAdmin) navigate("/");
     }, [isAdmin, navigate]);
 
     useEffect(() => {
-        if (isAdmin) {
-            loadAllData();
-        }
+        if (isAdmin) loadAllData();
     }, [isAdmin, activeTab]);
 
     async function loadAllData() {
         setLoading(true);
         try {
-            const [usersRes, booksRes, commentsRes, statsRes] = await Promise.all([
+            const [usersRes, booksRes, commentsRes, statsRes, remindersRes, friendsRes, uploadsRes, summaryRes, achievementsRes] = await Promise.all([
                 apiFetch("/admin/users"),
                 apiFetch("/admin/books"),
                 apiFetch("/admin/comments"),
                 apiFetch("/admin/stats"),
+                apiFetch("/admin/reminders"),
+                apiFetch("/admin/friends"),
+                apiFetch("/admin/uploads"),
+                apiFetch("/admin/summary"),
+                apiFetch("/admin/config/achievements")
             ]);
             setUsers(usersRes);
             setBooks(booksRes);
             setComments(commentsRes);
             setStats(statsRes);
+            setReminders(remindersRes);
+            setFriends(friendsRes);
+            setUploads(uploadsRes);
+            setSummary(summaryRes);
+            setAchievements(achievementsRes);
         } catch (err) {
             console.error(err);
-            alert("Помилка завантаження даних адмінки");
+            alert("Помилка завантаження даних");
         } finally {
             setLoading(false);
         }
@@ -50,25 +63,44 @@ function Admin() {
 
     async function changeUserRole(userId, newRole) {
         try {
-            await apiFetch(`/admin/users/${userId}/role`, {
-                method: "PATCH",
-                body: JSON.stringify({ role: newRole }),
-            });
+            await apiFetch(`/admin/users/${userId}/role`, { method: "PATCH", body: JSON.stringify({ role: newRole }) });
             setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
-            loadAllData(); // оновити статистику
+            loadAllData();
+        } catch (err) { alert("Помилка зміни ролі"); }
+    }
+
+    async function blockUser(userId, blockedUntil) {
+        try {
+            await apiFetch(`/admin/users/${userId}/block`, {
+                method: "PATCH",
+                body: JSON.stringify({ blockedUntil })
+            });
+            loadAllData();
+            setBlockForm({ userId: null, type: 'forever', until: '' });
         } catch (err) {
-            alert("Помилка зміни ролі");
+            alert("Помилка блокування");
         }
     }
 
     async function deleteUser(userId) {
-        if (!window.confirm("Ви впевнені? Це видалить користувача та всі його дані!")) return;
+        if (!window.confirm("Видалити користувача та всі його дані?")) return;
         try {
             await apiFetch(`/admin/users/${userId}`, { method: "DELETE" });
             setUsers(prev => prev.filter(u => u.id !== userId));
             loadAllData();
+        } catch (err) { alert("Помилка видалення"); }
+    }
+
+    async function saveBook(bookData) {
+        try {
+            const updated = await apiFetch(`/admin/books/${bookData.id}`, {
+                method: "PATCH",
+                body: JSON.stringify(bookData)
+            });
+            setBooks(prev => prev.map(b => b.id === updated.id ? updated : b));
+            setEditingBook(null);
         } catch (err) {
-            alert("Помилка видалення");
+            alert("Помилка збереження змін");
         }
     }
 
@@ -78,9 +110,7 @@ function Admin() {
             await apiFetch(`/admin/books/${bookId}`, { method: "DELETE" });
             setBooks(prev => prev.filter(b => b.id !== bookId));
             loadAllData();
-        } catch (err) {
-            alert("Помилка видалення книги");
-        }
+        } catch (err) { alert("Помилка видалення"); }
     }
 
     async function deleteComment(commentId) {
@@ -89,76 +119,243 @@ function Admin() {
             await apiFetch(`/admin/comments/${commentId}`, { method: "DELETE" });
             setComments(prev => prev.filter(c => c.id !== commentId));
             loadAllData();
+        } catch (err) { alert("Помилка видалення"); }
+    }
+
+    async function issueWarning(userId, commentId, reason) {
+        try {
+            await apiFetch(`/admin/users/${userId}/warnings`, {
+                method: "POST",
+                body: JSON.stringify({ commentId, reason })
+            });
+            loadAllData();
+            setWarningModal({ open: false, userId: null, commentId: null, reason: '' });
         } catch (err) {
-            alert("Помилка видалення коментаря");
+            alert("Помилка видачі попередження");
         }
     }
+
+    async function deleteStat(statId) {
+        if (!window.confirm("Видалити статистичний запис?")) return;
+        try {
+            await apiFetch(`/admin/stats/${statId}`, { method: "DELETE" });
+            setStats(prev => prev.filter(s => s.id !== statId));
+            loadAllData();
+        } catch (err) { alert("Помилка видалення"); }
+    }
+
+    async function deleteReminder(reminderId) {
+        if (!window.confirm("Видалити нагадування?")) return;
+        try {
+            await apiFetch(`/admin/reminders/${reminderId}`, { method: "DELETE" });
+            setReminders(prev => prev.filter(r => r.id !== reminderId));
+            loadAllData();
+        } catch (err) { alert("Помилка видалення"); }
+    }
+
+    async function deleteFriendship(friendshipId) {
+        if (!window.confirm("Розірвати дружбу?")) return;
+        try {
+            await apiFetch(`/admin/friends/${friendshipId}`, { method: "DELETE" });
+            setFriends(prev => prev.filter(f => f.id !== friendshipId));
+            loadAllData();
+        } catch (err) { alert("Помилка видалення"); }
+    }
+
+    async function deleteUpload(uploadId) {
+        if (!window.confirm("Видалити файл?")) return;
+        try {
+            await apiFetch(`/admin/uploads/${uploadId}`, { method: "DELETE" });
+            setUploads(prev => prev.filter(u => u.id !== uploadId));
+            loadAllData();
+        } catch (err) { alert("Помилка видалення"); }
+    }
+
+    async function saveAchievement(ach) {
+        const method = ach.id ? "PUT" : "POST";
+        const url = ach.id ? `/admin/config/achievements/${ach.id}` : "/admin/config/achievements";
+        try {
+            const saved = await apiFetch(url, { method, body: JSON.stringify(ach) });
+            if (ach.id) {
+                setAchievements(prev => prev.map(a => a.id === ach.id ? saved : a));
+            } else {
+                setAchievements(prev => [...prev, saved]);
+            }
+            setEditingAchievement(null);
+        } catch (err) { alert("Помилка збереження"); }
+    }
+
+    async function deleteAchievement(id) {
+        if (!window.confirm("Видалити досягнення?")) return;
+        try {
+            await apiFetch(`/admin/config/achievements/${id}`, { method: "DELETE" });
+            setAchievements(prev => prev.filter(a => a.id !== id));
+        } catch (err) { alert("Помилка видалення"); }
+    }
+
+    const tabs = [
+        { key: "users", label: "Користувачі" },
+        { key: "books", label: "Книги" },
+        { key: "comments", label: "Коментарі" },
+        { key: "stats", label: "Статистика" },
+        { key: "reminders", label: "Нагадування" },
+        { key: "friends", label: "Друзі" },
+        { key: "uploads", label: "Файли" },
+        { key: "achievements", label: "Досягнення" }
+    ];
 
     if (!isAdmin) return null;
 
     return (
-        <div className="page">
+        <div className="page admin-page">
             <h1>Панель адміністратора</h1>
 
-            {stats && (
-                <div className="admin-stats" style={{ display: "flex", gap: "20px", marginBottom: "30px", flexWrap: "wrap" }}>
-                    <div className="stat-card">👥 Користувачів: {stats.users}</div>
-                    <div className="stat-card">📚 Книг у бібліотеках: {stats.books}</div>
-                    <div className="stat-card">💬 Коментарів: {stats.comments}</div>
-                    <div className="stat-card">📖 Прочитано сторінок: {stats.pagesRead}</div>
-                    <div className="stat-card">👑 Адмінів: {stats.admins}</div>
+            {summary && (
+                <div className="admin-stats">
+                    <div className="stat-card">
+                        <span className="stat-icon">👥</span>
+                        <div className="stat-content">
+                            <span className="stat-label">Користувачів</span>
+                            <span className="stat-value">{summary.users}</span>
+                        </div>
+                    </div>
+                    <div className="stat-card">
+                        <span className="stat-icon">📚</span>
+                        <div className="stat-content">
+                            <span className="stat-label">Книг</span>
+                            <span className="stat-value">{summary.books}</span>
+                        </div>
+                    </div>
+                    <div className="stat-card">
+                        <span className="stat-icon">💬</span>
+                        <div className="stat-content">
+                            <span className="stat-label">Коментарів</span>
+                            <span className="stat-value">{summary.comments}</span>
+                        </div>
+                    </div>
+                    <div className="stat-card">
+                        <span className="stat-icon">📖</span>
+                        <div className="stat-content">
+                            <span className="stat-label">Прочитано сторінок</span>
+                            <span className="stat-value">{summary.pagesRead}</span>
+                        </div>
+                    </div>
+                    <div className="stat-card">
+                        <span className="stat-icon">👑</span>
+                        <div className="stat-content">
+                            <span className="stat-label">Адмінів</span>
+                            <span className="stat-value">{summary.admins}</span>
+                        </div>
+                    </div>
+                    <div className="stat-card">
+                        <span className="stat-icon">⏰</span>
+                        <div className="stat-content">
+                            <span className="stat-label">Нагадувань</span>
+                            <span className="stat-value">{summary.reminders}</span>
+                        </div>
+                    </div>
+                    <div className="stat-card">
+                        <span className="stat-icon">🤝</span>
+                        <div className="stat-content">
+                            <span className="stat-label">Дружб</span>
+                            <span className="stat-value">{summary.friendships}</span>
+                        </div>
+                    </div>
                 </div>
             )}
 
-            <div className="admin-tabs" style={{ marginBottom: "20px" }}>
-                <button className={`btn ${activeTab === "users" ? "btn-primary" : "btn-outline"}`} onClick={() => setActiveTab("users")}>Користувачі</button>
-                <button className={`btn ${activeTab === "books" ? "btn-primary" : "btn-outline"}`} onClick={() => setActiveTab("books")}>Книги</button>
-                <button className={`btn ${activeTab === "comments" ? "btn-primary" : "btn-outline"}`} onClick={() => setActiveTab("comments")}>Коментарі</button>
+            <div className="admin-tabs">
+                {tabs.map(tab => (
+                    <button key={tab.key} className={`btn ${activeTab === tab.key ? "btn-primary" : "btn-outline"}`} onClick={() => setActiveTab(tab.key)}>
+                        {tab.label}
+                    </button>
+                ))}
                 <button className="btn btn-outline" onClick={loadAllData}>🔄 Оновити</button>
             </div>
 
-            {loading ? (
-                <div>Завантаження...</div>
-            ) : (
+            {loading ? <div className="loading-container"><div className="loader"></div></div> : (
                 <>
+                    {/* Users Table */}
                     {activeTab === "users" && (
-                        <div className="admin-users">
+                        <div>
                             <h2>Користувачі ({users.length})</h2>
-                            <table className="admin-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+                            <table className="admin-table">
                                 <thead>
                                 <tr>
                                     <th>Ім'я</th>
                                     <th>Email</th>
                                     <th>Роль</th>
                                     <th>Дата реєстрації</th>
+                                    <th>Статус</th>
+                                    <th>⚠️</th>
                                     <th>Дії</th>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {users.map(u => (
-                                    <tr key={u.id}>
-                                        <td>{u.name}</td>
-                                        <td>{u.email}</td>
-                                        <td>
-                                            <select value={u.role || "user"} onChange={(e) => changeUserRole(u.id, e.target.value)}>
-                                                <option value="user">Користувач</option>
-                                                <option value="admin">Адмін</option>
-                                            </select>
-                                        </td>
-                                        <td>{new Date(u.createdAt).toLocaleDateString()}</td>
-                                        <td>
-                                            <button className="btn btn-danger small" onClick={() => deleteUser(u.id)}>Видалити</button>
-                                        </td>
-                                    </tr>
-                                ))}
+                                {users.map(u => {
+                                    const isBlocked = u.blockedUntil && new Date(u.blockedUntil) > new Date();
+                                    return (
+                                        <tr key={u.id}>
+                                            <td>{u.name}</td>
+                                            <td>{u.email}</td>
+                                            <td>
+                                                <select value={u.role || "user"} onChange={(e) => changeUserRole(u.id, e.target.value)}>
+                                                    <option value="user">Користувач</option>
+                                                    <option value="admin">Адмін</option>
+                                                </select>
+                                            </td>
+                                            <td>{new Date(u.createdAt).toLocaleDateString()}</td>
+                                            <td>
+                                                {isBlocked ? (
+                                                    <span className="status-badge blocked">
+                                                        🔒 Заблоковано до {new Date(u.blockedUntil).toLocaleString()}
+                                                    </span>
+                                                ) : (
+                                                    <span className="status-badge active">✅ Активний</span>
+                                                )}
+                                            </td>
+                                            <td>{u.warningsCount || 0}</td>
+                                            <td>
+                                                <div className="action-group">
+                                                    <button className="btn-icon-admin danger" onClick={() => deleteUser(u.id)}>🗑️</button>
+                                                    {blockForm.userId === u.id ? (
+                                                        <div className="block-form-inline">
+                                                            <select value={blockForm.type} onChange={e => setBlockForm({ ...blockForm, type: e.target.value })}>
+                                                                <option value="forever">Назавжди</option>
+                                                                <option value="until">До дати</option>
+                                                            </select>
+                                                            {blockForm.type === 'until' && (
+                                                                <input type="datetime-local" value={blockForm.until} onChange={e => setBlockForm({ ...blockForm, until: e.target.value })} />
+                                                            )}
+                                                            <button className="btn-icon-admin" onClick={() => {
+                                                                const until = blockForm.type === 'forever' ? '2999-12-31T23:59:59' : blockForm.until;
+                                                                blockUser(u.id, until);
+                                                            }}>✓</button>
+                                                            <button className="btn-icon-admin" onClick={() => setBlockForm({ userId: null, type: 'forever', until: '' })}>✖</button>
+                                                        </div>
+                                                    ) : (
+                                                        <>
+                                                            {isBlocked ? (
+                                                                <button className="btn-icon-admin" onClick={() => blockUser(u.id, null)}>🔓 Розблокувати</button>
+                                                            ) : (
+                                                                <button className="btn-icon-admin warning" onClick={() => setBlockForm({ userId: u.id, type: 'forever', until: '' })}>🔒 Заблокувати</button>
+                                                            )}
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
                                 </tbody>
                             </table>
                         </div>
                     )}
 
+                    {/* Books Table with Edit */}
                     {activeTab === "books" && (
-                        <div className="admin-books">
-                            <h2>Книги в бібліотеках ({books.length})</h2>
+                        <div>
+                            <h2>Книги ({books.length})</h2>
                             <table className="admin-table">
                                 <thead>
                                 <tr>
@@ -166,6 +363,7 @@ function Admin() {
                                     <th>Автор</th>
                                     <th>Власник</th>
                                     <th>Статус</th>
+                                    <th>Сторінок</th>
                                     <th>Дії</th>
                                 </tr>
                                 </thead>
@@ -176,9 +374,76 @@ function Admin() {
                                         <td>{b.author}</td>
                                         <td>{b.ownerName}</td>
                                         <td>{b.status || "in_progress"}</td>
+                                        <td>{b.pages || 0}</td>
                                         <td>
-                                            <button className="btn btn-danger small" onClick={() => deleteBook(b.id)}>Видалити</button>
+                                            <div className="action-group">
+                                                <button className="btn-icon-admin" onClick={() => setEditingBook(b)}>✏️</button>
+                                                <button className="btn-icon-admin danger" onClick={() => deleteBook(b.id)}>🗑️</button>
+                                            </div>
                                         </td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+
+                            {editingBook && (
+                                <div className="modal-overlay" onClick={() => setEditingBook(null)}>
+                                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                                        <h3>Редагувати книгу</h3>
+                                        <label>Назва: <input value={editingBook.title || ""} onChange={e => setEditingBook({ ...editingBook, title: e.target.value })} /></label>
+                                        <label>Автор: <input value={editingBook.author || ""} onChange={e => setEditingBook({ ...editingBook, author: e.target.value })} /></label>
+                                        <label>Кількість сторінок: <input type="number" value={editingBook.pages || 0} onChange={e => setEditingBook({ ...editingBook, pages: parseInt(e.target.value) || 0 })} /></label>
+                                        <label>Статус:
+                                            <select value={editingBook.status || "in_progress"} onChange={e => setEditingBook({ ...editingBook, status: e.target.value })}>
+                                                <option value="in_progress">В процесі</option>
+                                                <option value="completed">Прочитано</option>
+                                                <option value="planned">В планах</option>
+                                            </select>
+                                        </label>
+                                        <label>URL обкладинки: <input value={editingBook.cover || ""} onChange={e => setEditingBook({ ...editingBook, cover: e.target.value })} /></label>
+                                        <div className="modal-buttons">
+                                            <button className="btn btn-primary" onClick={() => saveBook(editingBook)}>Зберегти</button>
+                                            <button className="btn btn-outline" onClick={() => setEditingBook(null)}>Скасувати</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Comments */}
+                    {activeTab === "comments" && (
+                        <div>
+                            <h2>Коментарі ({comments.length})</h2>
+                            {comments.map(c => (
+                                <div key={c.id} className="comment-item">
+                                    <div><strong>{c.userName}</strong> ({c.userEmail})</div>
+                                    <div className="comment-text">{c.text}</div>
+                                    <div className="comment-meta">{new Date(c.createdAt).toLocaleString()}</div>
+                                    <div className="action-group">
+                                        <button className="btn-icon-admin danger" onClick={() => deleteComment(c.id)}>🗑️ Видалити</button>
+                                        <button className="btn-icon-admin warning" onClick={() => setWarningModal({ open: true, userId: c.userId, commentId: c.id, reason: '' })}>
+                                            ⚠️ Попередити
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Stats Daily */}
+                    {activeTab === "stats" && (
+                        <div>
+                            <h2>Щоденна статистика ({stats.length})</h2>
+                            <table className="admin-table">
+                                <thead><tr><th>Користувач</th><th>Дата</th><th>Сторінок</th><th>Дії</th></tr></thead>
+                                <tbody>
+                                {stats.map(s => (
+                                    <tr key={s.id}>
+                                        <td>{s.userName}</td>
+                                        <td>{s.date}</td>
+                                        <td>{s.pages}</td>
+                                        <td><button className="btn-icon-admin danger" onClick={() => deleteStat(s.id)}>🗑️</button></td>
                                     </tr>
                                 ))}
                                 </tbody>
@@ -186,20 +451,151 @@ function Admin() {
                         </div>
                     )}
 
-                    {activeTab === "comments" && (
-                        <div className="admin-comments">
-                            <h2>Коментарі ({comments.length})</h2>
-                            {comments.map(c => (
-                                <div key={c.id} className="comment-item" style={{ marginBottom: "15px", background: "#1a1a1a", padding: "10px", borderRadius: "8px" }}>
-                                    <div><strong>{c.userName}</strong> ({c.userEmail})</div>
-                                    <div>{c.text}</div>
-                                    <div style={{ fontSize: "0.8rem", color: "#aaa" }}>{new Date(c.createdAt).toLocaleString()}</div>
-                                    <button className="btn btn-danger small" onClick={() => deleteComment(c.id)}>Видалити</button>
+                    {/* Reminders */}
+                    {activeTab === "reminders" && (
+                        <div>
+                            <h2>Нагадування ({reminders.length})</h2>
+                            <table className="admin-table">
+                                <thead><tr><th>Користувач</th><th>Час</th><th>Мітка</th><th>Дії</th></tr></thead>
+                                <tbody>
+                                {reminders.map(r => (
+                                    <tr key={r.id}>
+                                        <td>{r.userName}</td>
+                                        <td>{r.time}</td>
+                                        <td>{r.label}</td>
+                                        <td><button className="btn-icon-admin danger" onClick={() => deleteReminder(r.id)}>🗑️</button></td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {/* Friends */}
+                    {activeTab === "friends" && (
+                        <div>
+                            <h2>Дружби ({friends.length})</h2>
+                            <table className="admin-table">
+                                <thead><tr><th>Користувач 1</th><th>Користувач 2</th><th>Дата</th><th>Дії</th></tr></thead>
+                                <tbody>
+                                {friends.map(f => (
+                                    <tr key={f.id}>
+                                        <td>{f.user1Name}</td>
+                                        <td>{f.user2Name}</td>
+                                        <td>{new Date(f.createdAt).toLocaleString()}</td>
+                                        <td><button className="btn-icon-admin danger" onClick={() => deleteFriendship(f.id)}>🗑️</button></td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {/* Uploads */}
+                    {activeTab === "uploads" && (
+                        <div>
+                            <h2>Файли ({uploads.length})</h2>
+                            <table className="admin-table">
+                                <thead><tr><th>Користувач</th><th>Файл</th><th>MIME</th><th>Шлях</th><th>Дії</th></tr></thead>
+                                <tbody>
+                                {uploads.map(u => (
+                                    <tr key={u.id}>
+                                        <td>{u.userName}</td>
+                                        <td>{u.originalname}</td>
+                                        <td>{u.mimetype}</td>
+                                        <td>{u.path}</td>
+                                        <td><button className="btn-icon-admin danger" onClick={() => deleteUpload(u.id)}>🗑️</button></td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {/* Achievements Management */}
+                    {activeTab === "achievements" && (
+                        <div>
+                            <h2>Досягнення</h2>
+                            <button className="btn btn-primary" style={{ marginBottom: 20 }} onClick={() => setEditingAchievement({ title: "", description: "", type: "pages", threshold: 0, icon: "🏆" })}>
+                                + Додати досягнення
+                            </button>
+                            <table className="admin-table">
+                                <thead>
+                                <tr>
+                                    <th>Назва</th>
+                                    <th>Опис</th>
+                                    <th>Тип</th>
+                                    <th>Поріг</th>
+                                    <th>Іконка</th>
+                                    <th>Дії</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {achievements.map(ach => (
+                                    <tr key={ach.id}>
+                                        <td>{ach.title}</td>
+                                        <td>{ach.description}</td>
+                                        <td>{ach.type === "pages" ? "Сторінки" : "Серія днів"}</td>
+                                        <td>{ach.threshold}</td>
+                                        <td>{ach.icon}</td>
+                                        <td>
+                                            <div className="action-group">
+                                                <button className="btn-icon-admin" onClick={() => setEditingAchievement(ach)}>✏️</button>
+                                                <button className="btn-icon-admin danger" onClick={() => deleteAchievement(ach.id)}>🗑️</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+
+                            {editingAchievement && (
+                                <div className="modal-overlay" onClick={() => setEditingAchievement(null)}>
+                                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                                        <h3>{editingAchievement.id ? "Редагувати" : "Нове"} досягнення</h3>
+                                        <label>Назва: <input value={editingAchievement.title || ""} onChange={e => setEditingAchievement({ ...editingAchievement, title: e.target.value })} /></label>
+                                        <label>Опис: <input value={editingAchievement.description || ""} onChange={e => setEditingAchievement({ ...editingAchievement, description: e.target.value })} /></label>
+                                        <label>Тип:
+                                            <select value={editingAchievement.type || "pages"} onChange={e => setEditingAchievement({ ...editingAchievement, type: e.target.value })}>
+                                                <option value="pages">Сторінки</option>
+                                                <option value="streak">Серія днів</option>
+                                            </select>
+                                        </label>
+                                        <label>Поріг: <input type="number" value={editingAchievement.threshold || 0} onChange={e => setEditingAchievement({ ...editingAchievement, threshold: parseInt(e.target.value) })} /></label>
+                                        <label>Іконка: <input value={editingAchievement.icon || ""} onChange={e => setEditingAchievement({ ...editingAchievement, icon: e.target.value })} /></label>
+                                        <div className="modal-buttons">
+                                            <button className="btn btn-primary" onClick={() => saveAchievement(editingAchievement)}>Зберегти</button>
+                                            <button className="btn btn-outline" onClick={() => setEditingAchievement(null)}>Скасувати</button>
+                                        </div>
+                                    </div>
                                 </div>
-                            ))}
+                            )}
                         </div>
                     )}
                 </>
+            )}
+
+            {/* Модальне вікно для попередження */}
+            {warningModal.open && (
+                <div className="modal-overlay" onClick={() => setWarningModal({ open: false })}>
+                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                        <h3>Видати попередження</h3>
+                        <label>Причина:
+                            <input
+                                type="text"
+                                value={warningModal.reason}
+                                onChange={e => setWarningModal({ ...warningModal, reason: e.target.value })}
+                                placeholder="Наприклад: образливий коментар"
+                            />
+                        </label>
+                        <div className="modal-buttons">
+                            <button className="btn btn-primary" onClick={() => issueWarning(warningModal.userId, warningModal.commentId, warningModal.reason)}>
+                                Видати
+                            </button>
+                            <button className="btn btn-outline" onClick={() => setWarningModal({ open: false })}>Скасувати</button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

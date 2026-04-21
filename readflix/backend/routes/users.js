@@ -88,6 +88,7 @@ router.get("/:userId/profile", (req, res) => {
         const streak = calculateStreak(stats);
         const level = Math.floor(totalPages / 100) + 1;
 
+        // Досягнення – використовуємо конфіг, якщо потрібно (спрощено)
         const achievements = [
             { id: "reader", title: "Reader", unlocked: totalPages >= 100, description: "Прочитати 100 сторінок" },
             { id: "book-hunter", title: "Book Hunter", unlocked: totalPages >= 500, description: "Прочитати 500 сторінок" },
@@ -163,6 +164,14 @@ router.patch("/profile/settings", authMiddleware, (req, res) => {
         console.error(error);
         res.status(500).json({ message: "Помилка оновлення налаштувань" });
     }
+});
+
+// ---------- НОВИЙ МАРШРУТ: Отримати попередження поточного користувача ----------
+router.get("/me/warnings", authMiddleware, (req, res) => {
+    const db = readDB();
+    const user = db.users.find(u => u.id === req.user.id);
+    if (!user) return res.status(404).json({ message: "Користувача не знайдено" });
+    res.json(user.warnings || []);
 });
 
 module.exports = router;

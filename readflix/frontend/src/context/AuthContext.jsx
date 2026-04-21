@@ -25,9 +25,10 @@ export function AuthProvider({ children }) {
   };
 
   const isAdmin = user?.role === "admin";
+  const isBlocked = user?.blockedUntil && new Date(user.blockedUntil) > new Date();
 
   return (
-      <AuthContext.Provider value={{ user, login, logout, isAdmin }}>
+      <AuthContext.Provider value={{ user, login, logout, isAdmin, isBlocked }}>
         {children}
       </AuthContext.Provider>
   );

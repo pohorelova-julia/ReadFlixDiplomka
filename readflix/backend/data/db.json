@@ -1,13 +1,6 @@
 {
   "users": [
     {
-      "id": "1772925715390",
-      "name": "123",
-      "email": "123@gmail.com",
-      "password": "$2a$10$jLAaD11ANwgsg3Wcq3SmPuX9KoncLQdNec4BSrElorTAA1ZrS0bKu",
-      "createdAt": "2026-03-07T23:21:55.390Z"
-    },
-    {
       "id": "1775214544577",
       "name": "Julia",
       "email": "yuliia.i.pohorelova@ukd.edu.ua",
@@ -23,51 +16,22 @@
       "email": "alinatelf@gmail.com",
       "password": "$2a$10$WVPIeLUYdBjnUwSZGbwuUO6QJs6okpjOuH7LKRxy/.bES4J1DFSXu",
       "createdAt": "2026-04-16T09:38:44.713Z",
-      "isProfilePublic": true
+      "isProfilePublic": true,
+      "role": "user",
+      "blockedUntil": null,
+      "warnings": [
+        {
+          "id": "1776778036448",
+          "commentId": "1776332354833",
+          "reason": "Погана дівчинка",
+          "createdAt": "2026-04-21T13:27:16.448Z",
+          "issuedBy": "1775214544577"
+        }
+      ]
     }
   ],
-  "notes": [
-    {
-      "id": "1775474309394",
-      "userId": "1775472430573",
-      "bookId": "ai1WDwAAQBAJ",
-      "text": "яіавіафловіп",
-      "location": "0%",
-      "selectedText": "",
-      "createdAt": "2026-04-06T11:18:29.394Z"
-    }
-  ],
+  "notes": [],
   "progress": [
-    {
-      "id": "1775474212120",
-      "userId": "1775472430573",
-      "bookId": "lN_QDQAAQBAJ",
-      "progressPercent": 0,
-      "currentPage": 0,
-      "minutesRead": 10,
-      "format": "epub",
-      "updatedAt": "2026-04-06T13:11:18.657Z"
-    },
-    {
-      "id": "1775474296224",
-      "userId": "1775472430573",
-      "bookId": "ai1WDwAAQBAJ",
-      "progressPercent": 0,
-      "currentPage": 0,
-      "minutesRead": 10,
-      "format": "epub",
-      "updatedAt": "2026-04-06T13:10:49.009Z"
-    },
-    {
-      "id": "1775480795501",
-      "userId": "1775472430573",
-      "bookId": "wWsHEAAAQBAJ",
-      "progressPercent": 0,
-      "currentPage": 0,
-      "minutesRead": 10,
-      "format": "epub",
-      "updatedAt": "2026-04-06T13:06:35.502Z"
-    },
     {
       "id": "1775480817366",
       "userId": "1775472430573",
@@ -224,9 +188,9 @@
       "id": "1775576409367",
       "userId": "1775214544577",
       "bookId": "HHsjAAAAMAAJ",
-      "pagesRead": 100,
+      "pagesRead": 282,
       "totalMinutes": 98,
-      "updatedAt": "2026-04-09T07:53:30.031Z"
+      "updatedAt": "2026-04-21T11:58:35.470Z"
     },
     {
       "id": "1775576586306",
@@ -259,20 +223,34 @@
       "pagesRead": 0,
       "totalMinutes": 0,
       "updatedAt": "2026-04-16T10:45:59.604Z"
+    },
+    {
+      "id": "1776772800661",
+      "userId": "1776332324713",
+      "bookId": "Yl-0EAAAQBAJ",
+      "pagesRead": 50,
+      "totalMinutes": 0,
+      "updatedAt": "2026-04-21T12:00:00.661Z"
     }
   ],
   "stats": [
-    {
-      "id": "1775720857872-1775214544577",
-      "userId": "1775214544577",
-      "date": "2026-04-09",
-      "pages": 2293
-    },
     {
       "id": "1776330778081",
       "userId": "1775214544577",
       "date": "2026-04-16",
       "pages": 467
+    },
+    {
+      "id": "1776772715473",
+      "userId": "1775214544577",
+      "date": "2026-04-21",
+      "pages": 182
+    },
+    {
+      "id": "1776772800663",
+      "userId": "1776332324713",
+      "date": "2026-04-21",
+      "pages": 50
     }
   ],
   "library": [
@@ -628,16 +606,6 @@
   ],
   "reminders": [
     {
-      "id": "1775749223556",
-      "userId": "1775748835694",
-      "userEmail": "alinatelf@gmail.com",
-      "userName": "alina",
-      "time": "18:41",
-      "label": "Щоденне читання",
-      "createdAt": "2026-04-09T15:40:23.556Z",
-      "lastSent": null
-    },
-    {
       "id": "1776330922766",
       "userId": "1775214544577",
       "userEmail": "yuliia.i.pohorelova@ukd.edu.ua",
@@ -649,24 +617,6 @@
     }
   ],
   "uploads": [
-    {
-      "id": "1772926495850",
-      "userId": "1772925715390",
-      "filename": "1772926495846-plath-bell-jar.epub",
-      "originalname": "plath-bell-jar.epub",
-      "mimetype": "application/epub+zip",
-      "path": "/uploads/1772926495846-plath-bell-jar.epub",
-      "createdAt": "2026-03-07T23:34:55.850Z"
-    },
-    {
-      "id": "1772927007848",
-      "userId": "1772925715390",
-      "filename": "1772927007845-demo.epub",
-      "originalname": "demo.epub",
-      "mimetype": "application/epub+zip",
-      "path": "/uploads/1772927007845-demo.epub",
-      "createdAt": "2026-03-07T23:43:27.848Z"
-    },
     {
       "id": "1775572709452-upload",
       "userId": "1775214544577",
@@ -782,15 +732,7 @@
       "updatedAt": null
     }
   ],
-  "friendRequests": [
-    {
-      "id": "1776343423790",
-      "fromUserId": "1775214544577",
-      "toUserId": "1776332324713",
-      "status": "accepted",
-      "createdAt": "2026-04-16T12:43:43.790Z"
-    }
-  ],
+  "friendRequests": [],
   "friendships": [
     {
       "id": "1776343445278",

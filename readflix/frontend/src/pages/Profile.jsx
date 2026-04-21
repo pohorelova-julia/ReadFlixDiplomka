@@ -35,6 +35,7 @@ function Profile() {
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [warnings, setWarnings] = useState([]);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -60,6 +61,16 @@ function Profile() {
           .catch(console.error);
     }
   }, [user, isAuthenticated]);
+
+  // Автоскрол до попереджень при переході за #warnings
+  useEffect(() => {
+    if (window.location.hash === "#warnings") {
+      const el = document.getElementById("warnings");
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 200);
+      }
+    }
+  }, []);
 
   const getDaysSinceRegistration = (createdAt) => {
     if (!createdAt) return 0;
@@ -171,14 +182,16 @@ function Profile() {
       });
       setBookCounts(counts);
 
-      const [s, a, r] = await Promise.all([
+      const [s, a, r, w] = await Promise.all([
         apiFetch("/stats"),
         apiFetch("/achievements"),
         apiFetch("/reminders"),
+        apiFetch("/users/me/warnings")
       ]);
       setStats(s);
       setAchievementData(a);
       setReminders(r);
+      setWarnings(w);
       setComputedStreak(calculateStreak(s));
 
       let createdAt = user?.createdAt;
@@ -296,7 +309,6 @@ function Profile() {
 
   return (
       <div className="profile-page">
-        {/* --- Header with Avatar and Main Stats --- */}
         <div className="profile-header">
           <div className="profile-avatar-wrapper">
             <div className="profile-avatar-large">
@@ -348,9 +360,7 @@ function Profile() {
           </div>
         </div>
 
-        {/* --- Main Content Grid --- */}
         <div className="profile-grid">
-          {/* Left Column */}
           <div className="profile-left">
             <section className="profile-card">
               <h3>Прогрес читання</h3>
@@ -367,7 +377,6 @@ function Profile() {
             </section>
           </div>
 
-          {/* Right Column */}
           <div className="profile-right">
             <section className="profile-card stats-card">
               <h3>Статистика бібліотеки</h3>
@@ -393,6 +402,23 @@ function Profile() {
                   <strong>{daysRegistered}</strong>
                 </div>
               </div>
+            </section>
+
+            <section className="profile-card warnings-card" id="warnings">
+              <h3>⚠️ Попередження</h3>
+              {warnings.length === 0 ? (
+                  <p className="muted">У вас немає попереджень</p>
+              ) : (
+                  <div className="warnings-list">
+                    {warnings.map(w => (
+                        <div key={w.id} className="warning-item">
+                          <div className="warning-reason">{w.reason}</div>
+                          <div className="warning-date">{new Date(w.createdAt).toLocaleString()}</div>
+                          {w.commentId && <div className="warning-comment">Коментар ID: {w.commentId}</div>}
+                        </div>
+                    ))}
+                  </div>
+              )}
             </section>
 
             <section className="profile-card settings-card">

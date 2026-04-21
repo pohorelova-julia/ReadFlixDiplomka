@@ -1,0 +1,60 @@
+{
+  "achievements": [
+    {
+      "id": "reader",
+      "title": "Reader",
+      "description": "Прочитати 100 сторінок",
+      "type": "pages",
+      "threshold": 100,
+      "icon": "📖"
+    },
+    {
+      "id": "book-hunter",
+      "title": "Book Hunter",
+      "description": "Прочитати 500 сторінок",
+      "type": "pages",
+      "threshold": 500,
+      "icon": "📚"
+    },
+    {
+      "id": "archivist",
+      "title": "Archivist",
+      "description": "Прочитати 2000 сторінок",
+      "type": "pages",
+      "threshold": 2000,
+      "icon": "🏛️"
+    },
+    {
+      "id": "grand-librarian",
+      "title": "Grand Librarian",
+      "description": "Прочитати 10000 сторінок",
+      "type": "pages",
+      "threshold": 10000,
+      "icon": "📜"
+    },
+    {
+      "id": "streak-3",
+      "title": "3-Day Streak",
+      "description": "Читати 3 дні підряд",
+      "type": "streak",
+      "threshold": 3,
+      "icon": "🔥"
+    },
+    {
+      "id": "streak-7",
+      "title": "7-Day Streak",
+      "description": "Читати 7 днів підряд",
+      "type": "streak",
+      "threshold": 7,
+      "icon": "🔥🔥"
+    },
+    {
+      "id": "1776773977907",
+      "title": "тпирирщдид",
+      "description": "отолшотжз",
+      "type": "pages",
+      "threshold": 6666666,
+      "icon": "🏆8"
+    }
+  ]
+}

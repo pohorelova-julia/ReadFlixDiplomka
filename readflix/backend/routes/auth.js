@@ -44,7 +44,9 @@ router.post("/register", async (req, res) => {
     createdAt: new Date().toISOString(),
     isProfilePublic: true,
     avatar: null,
-    role: "user"   // <-- Роль за замовчуванням
+    role: "user",
+    blockedUntil: null,
+    warnings: []            // <-- масив попереджень
   };
 
   db.users.push(user);
@@ -65,7 +67,9 @@ router.post("/register", async (req, res) => {
       createdAt: user.createdAt,
       isProfilePublic: user.isProfilePublic,
       avatar: user.avatar,
-      role: user.role
+      role: user.role,
+      blockedUntil: user.blockedUntil,
+      warnings: user.warnings
     }
   });
 });
@@ -89,6 +93,13 @@ router.post("/login", async (req, res) => {
     return res.status(400).json({ message: "Невірний пароль" });
   }
 
+  // Перевірка блокування перед видачею токена
+  if (user.blockedUntil && new Date(user.blockedUntil) > new Date()) {
+    return res.status(403).json({
+      message: `Ваш обліковий запис заблоковано до ${new Date(user.blockedUntil).toLocaleString()}`
+    });
+  }
+
   const token = jwt.sign(
       { id: user.id, email: user.email, name: user.name, role: user.role },
       process.env.JWT_SECRET,
@@ -104,7 +115,9 @@ router.post("/login", async (req, res) => {
       createdAt: user.createdAt,
       isProfilePublic: user.isProfilePublic,
       avatar: user.avatar,
-      role: user.role
+      role: user.role,
+      blockedUntil: user.blockedUntil,
+      warnings: user.warnings
     }
   });
 });
@@ -121,7 +134,9 @@ router.get("/me", authMiddleware, (req, res) => {
     createdAt: user.createdAt,
     isProfilePublic: user.isProfilePublic,
     avatar: user.avatar,
-    role: user.role
+    role: user.role,
+    blockedUntil: user.blockedUntil,
+    warnings: user.warnings
   });
 });
 
