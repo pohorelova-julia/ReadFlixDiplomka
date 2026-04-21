@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
-    const { user, logout } = useAuth();
+    const { user, logout, isAdmin } = useAuth();
     const navigate = useNavigate();
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
@@ -40,6 +40,7 @@ function Navbar() {
                     <Link to="/library">Бібліотека</Link>
                     <Link to="/profile">Профіль</Link>
                     <Link to="/friends">Друзі</Link>
+                    {isAdmin && <Link to="/admin">Адмінка</Link>}
                 </nav>
             </div>
 

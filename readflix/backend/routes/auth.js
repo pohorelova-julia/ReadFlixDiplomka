@@ -42,15 +42,16 @@ router.post("/register", async (req, res) => {
     email,
     password: hashedPassword,
     createdAt: new Date().toISOString(),
-    isProfilePublic: true,   // за замовчуванням профіль відкритий
-    avatar: null
+    isProfilePublic: true,
+    avatar: null,
+    role: "user"   // <-- Роль за замовчуванням
   };
 
   db.users.push(user);
   writeDb(db);
 
   const token = jwt.sign(
-      { id: user.id, email: user.email, name: user.name },
+      { id: user.id, email: user.email, name: user.name, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
   );
@@ -63,7 +64,8 @@ router.post("/register", async (req, res) => {
       email: user.email,
       createdAt: user.createdAt,
       isProfilePublic: user.isProfilePublic,
-      avatar: user.avatar
+      avatar: user.avatar,
+      role: user.role
     }
   });
 });
@@ -88,7 +90,7 @@ router.post("/login", async (req, res) => {
   }
 
   const token = jwt.sign(
-      { id: user.id, email: user.email, name: user.name },
+      { id: user.id, email: user.email, name: user.name, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "7d" }
   );
@@ -101,7 +103,8 @@ router.post("/login", async (req, res) => {
       email: user.email,
       createdAt: user.createdAt,
       isProfilePublic: user.isProfilePublic,
-      avatar: user.avatar
+      avatar: user.avatar,
+      role: user.role
     }
   });
 });
@@ -117,7 +120,8 @@ router.get("/me", authMiddleware, (req, res) => {
     email: user.email,
     createdAt: user.createdAt,
     isProfilePublic: user.isProfilePublic,
-    avatar: user.avatar
+    avatar: user.avatar,
+    role: user.role
   });
 });
 

@@ -2058,3 +2058,40 @@ body {
 .react-pdf__Page {
   box-shadow: 0 4px 12px rgba(0,0,0,0.5);
 }
+
+/* Адмін-панель */
+.admin-stats .stat-card {
+  background: #1f1f1f;
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: 1px solid #333;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #141414;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.admin-table th {
+  background: #1f1f1f;
+  font-weight: 600;
+}
+
+.admin-table tr:hover {
+  background: #1a1a1a;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 10px;
+}
