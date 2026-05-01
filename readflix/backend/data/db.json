@@ -241,6 +241,30 @@
       "pagesRead": 50,
       "totalMinutes": 0,
       "updatedAt": "2026-04-21T12:00:00.661Z"
+    },
+    {
+      "id": "1777649960678",
+      "userId": "1775214544577",
+      "bookId": "84",
+      "pagesRead": 100,
+      "totalMinutes": 0,
+      "updatedAt": "2026-05-01T15:39:20.678Z"
+    },
+    {
+      "id": "1777650021688",
+      "userId": "1776332324713",
+      "bookId": "84",
+      "pagesRead": 1,
+      "totalMinutes": 0,
+      "updatedAt": "2026-05-01T15:47:21.056Z"
+    },
+    {
+      "id": "1777650126118",
+      "userId": "1776332324713",
+      "bookId": "2701",
+      "pagesRead": 3,
+      "totalMinutes": 0,
+      "updatedAt": "2026-05-01T15:43:13.290Z"
     }
   ],
   "stats": [
@@ -261,6 +285,18 @@
       "userId": "1776332324713",
       "date": "2026-04-21",
       "pages": 50
+    },
+    {
+      "id": "1777649960681",
+      "userId": "1775214544577",
+      "date": "2026-05-01",
+      "pages": 100
+    },
+    {
+      "id": "1777650021691",
+      "userId": "1776332324713",
+      "date": "2026-05-01",
+      "pages": 302
     }
   ],
   "library": [
@@ -459,32 +495,6 @@
       "createdAt": "2026-04-07T15:56:41.795Z"
     },
     {
-      "id": "1776332474846",
-      "userId": "1776332324713",
-      "title": "Всі мої ключі і Ґайя. Книга перша",
-      "author": "Матолінець Наталія",
-      "pages": 418,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=Yl-0EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-      "googleBooksId": "Yl-0EAAAQBAJ",
-      "status": "completed",
-      "createdAt": "2026-04-16T09:41:14.846Z"
-    },
-    {
-      "id": "1776336227037",
-      "userId": "1776332324713",
-      "title": "Bestsellers",
-      "author": "Ivan King",
-      "pages": 32,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=WcjTDQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE72w6gVtMB3TXbH2LSzNDs9V_8ghMIDJHrjJYHwXRs8Qor5hlg7d17df6z-kDgciob2fC1YTPOQgbct9lnWJ8NWILBbltVyM_7WwzQHteIFtMR9F4ueRBdnPQJmMlOFw9Gmylo43&source=gbs_api",
-      "googleBooksId": "WcjTDQAAQBAJ",
-      "status": "in_progress",
-      "createdAt": "2026-04-16T10:43:47.037Z"
-    },
-    {
       "id": "1776336241312",
       "userId": "1775214544577",
       "title": "Fantasy",
@@ -627,17 +637,17 @@
       "createdAt": "2026-05-01T15:20:09.515Z"
     },
     {
-      "id": "1777648940063",
+      "id": "1777650012380",
       "userId": "1776332324713",
-      "title": "Moby Dick; Or, The Whale",
-      "author": "Melville, Herman",
+      "title": "Frankenstein; or, the modern prometheus",
+      "author": "Shelley, Mary Wollstonecraft",
       "pages": 0,
       "type": "online",
       "progress": 0,
-      "cover": "https://www.gutenberg.org/cache/epub/2701/pg2701.cover.medium.jpg",
-      "googleBooksId": "2701",
+      "cover": "https://www.gutenberg.org/cache/epub/84/pg84.cover.medium.jpg",
+      "googleBooksId": "84",
       "status": "in_progress",
-      "createdAt": "2026-05-01T15:22:20.064Z"
+      "createdAt": "2026-05-01T15:40:12.380Z"
     }
   ],
   "reminders": [

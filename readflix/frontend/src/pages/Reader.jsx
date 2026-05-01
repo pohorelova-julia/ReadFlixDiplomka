@@ -1,5 +1,5 @@
 // frontend/src/pages/Reader.jsx
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import NotesPanel from "../components/NotesPanel";
@@ -9,15 +9,44 @@ function Reader() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const contentRef = useRef(null);
+  const contentRef = useRef(null); // більше не потрібен для скролу, можна прибрати
 
   const [book, setBook] = useState(null);
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [notes, setNotes] = useState([]);
-  const [progressPercent, setProgressPercent] = useState(0);
-  const [savingProgress, setSavingProgress] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [pages, setPages] = useState([]);
+
+  // Допоміжна функція: розбиває текст на сторінки
+  const splitIntoPages = useCallback((text, charsPerPage = 3200) => {
+    if (!text) return [""];
+    const result = [];
+    let start = 0;
+    while (start < text.length) {
+      let end = start + charsPerPage;
+      if (end >= text.length) {
+        result.push(text.slice(start));
+        break;
+      }
+      // Шукаємо найближчий пробіл або перенос рядка перед кінцем, щоб не обривати слова
+      let splitPos = end;
+      while (splitPos > start && text[splitPos] !== ' ' && text[splitPos] !== '\n') {
+        splitPos--;
+      }
+      if (splitPos === start) {
+        // Не знайшли пробілу, обрізаємо по жорсткій межі
+        splitPos = end;
+      }
+      result.push(text.slice(start, splitPos));
+      start = splitPos;
+      // Пропускаємо пробіл/перенос, якщо він є
+      if (text[start] === ' ' || text[start] === '\n') start++;
+    }
+    return result;
+  }, []);
 
   useEffect(() => {
     async function loadBookAndContent() {
@@ -30,7 +59,16 @@ function Reader() {
         const bookData = await apiFetch(`/books/${id}`);
         setBook(bookData);
         const contentData = await apiFetch(`/books/${id}/content`);
-        setContent(contentData.content);
+        const fullText = contentData.content;
+        setContent(fullText);
+        // Розбиваємо на сторінки
+        const pgs = splitIntoPages(fullText);
+        setPages(pgs);
+        setTotalPages(pgs.length);
+        // Відновлюємо збережену сторінку
+        const savedPage = localStorage.getItem(`reading_progress_page_${id}`);
+        const initialPage = savedPage ? parseInt(savedPage, 10) : 1;
+        setCurrentPage(Math.min(initialPage, pgs.length));
       } catch (err) {
         console.error(err);
         setError(err.message || "Не вдалося завантажити книгу");
@@ -39,23 +77,12 @@ function Reader() {
       }
     }
     loadBookAndContent();
-  }, [id, user, navigate]);
+  }, [id, user, navigate, splitIntoPages]);
 
+  // Завантаження нотаток
   useEffect(() => {
     if (user && id) loadNotes();
   }, [id, user]);
-
-  useEffect(() => {
-    if (!loading && contentRef.current && book) {
-      const savedPercent = localStorage.getItem(`reading_progress_${id}`);
-      if (savedPercent) {
-        const percent = parseFloat(savedPercent);
-        const scrollHeight = contentRef.current.scrollHeight - contentRef.current.clientHeight;
-        contentRef.current.scrollTop = (percent / 100) * scrollHeight;
-        setProgressPercent(percent);
-      }
-    }
-  }, [loading, id, book]);
 
   async function loadNotes() {
     try {
@@ -69,9 +96,10 @@ function Reader() {
   async function addNote(text) {
     if (!text.trim()) return;
     try {
+      // Позиція нотатки – номер поточної сторінки
       const note = await apiFetch("/notes", {
         method: "POST",
-        body: JSON.stringify({ bookId: id, text, location: `${progressPercent}%` }),
+        body: JSON.stringify({ bookId: id, text, location: `Сторінка ${currentPage}` }),
       });
       setNotes((prev) => [note, ...prev]);
     } catch (error) {
@@ -89,50 +117,54 @@ function Reader() {
     }
   }
 
-  const handleScroll = async () => {
-    if (!contentRef.current || savingProgress) return;
-    const element = contentRef.current;
-    const scrollTop = element.scrollTop;
-    const scrollHeight = element.scrollHeight - element.clientHeight;
-    const percent = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
-    setProgressPercent(Math.round(percent));
-    localStorage.setItem(`reading_progress_${id}`, percent.toString());
-
-    if (user && book) {
-      setSavingProgress(true);
-      try {
-        await apiFetch("/progress", {
-          method: "POST",
-          body: JSON.stringify({ bookId: id, pagesRead: Math.round(percent), totalMinutes: 0 }),
-        });
-      } catch (err) {
-        console.error("Помилка збереження прогресу", err);
-      } finally {
-        setSavingProgress(false);
-      }
+  // Збереження прогресу (відсоток на основі поточної сторінки)
+  const saveProgress = useCallback(async (page) => {
+    if (!user || !book || !totalPages) return;
+    const percent = Math.round((page / totalPages) * 100);
+    try {
+      await apiFetch("/progress", {
+        method: "POST",
+        body: JSON.stringify({ bookId: id, pagesRead: percent, totalMinutes: 0 }),
+      });
+      // Зберігаємо номер сторінки в localStorage для відновлення
+      localStorage.setItem(`reading_progress_page_${id}`, page.toString());
+    } catch (err) {
+      console.error("Помилка збереження прогресу", err);
     }
+  }, [user, book, id, totalPages]);
+
+  // Збереження при зміні сторінки
+  useEffect(() => {
+    if (currentPage >= 1 && totalPages > 0) {
+      saveProgress(currentPage);
+    }
+  }, [currentPage, totalPages, saveProgress]);
+
+  // Навігація по сторінках
+  const goToPage = (page) => {
+    const newPage = Math.min(Math.max(page, 1), totalPages);
+    setCurrentPage(newPage);
   };
 
+  // Клавіатурна навігація
   useEffect(() => {
-    const ref = contentRef.current;
-    if (!ref) return;
-    let timeout;
-    const debouncedScroll = () => {
-      clearTimeout(timeout);
-      timeout = setTimeout(handleScroll, 1000);
+    const handleKeyDown = (e) => {
+      if (e.key === "ArrowLeft") {
+        goToPage(currentPage - 1);
+      } else if (e.key === "ArrowRight") {
+        goToPage(currentPage + 1);
+      }
     };
-    ref.addEventListener("scroll", debouncedScroll);
-    return () => {
-      ref.removeEventListener("scroll", debouncedScroll);
-      clearTimeout(timeout);
-    };
-  }, [user, book, id, savingProgress]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [currentPage, totalPages]);
 
   if (loading) return <div className="reader-container">Завантаження книги...</div>;
   if (error) return <div className="reader-container error">{error}</div>;
   if (!book) return <div className="reader-container">Книгу не знайдено.</div>;
-  // Виправлення 4: повідомлення при відсутності тексту
   if (!content) return <div className="reader-container">Ця книга не має тексту для онлайн‑читання. Спробуйте інше видання.</div>;
+
+  const currentText = pages[currentPage - 1] || "";
 
   return (
       <div className="reader-page">
@@ -140,15 +172,45 @@ function Reader() {
           <div className="reader-actions">
             <button className="btn btn-secondary" onClick={() => navigate(`/book/${id}`)}>← Назад до книги</button>
           </div>
-          <p className="muted">Прогрес: {progressPercent}%</p>
+          <div className="page-navigation">
+            <button
+                className="btn btn-outline"
+                onClick={() => goToPage(currentPage - 1)}
+                disabled={currentPage <= 1}
+            >
+              ← Попередня
+            </button>
+            <span className="page-indicator">
+              Сторінка {currentPage} з {totalPages}
+            </span>
+            <button
+                className="btn btn-outline"
+                onClick={() => goToPage(currentPage + 1)}
+                disabled={currentPage >= totalPages}
+            >
+              Наступна →
+            </button>
+          </div>
+          <p className="muted">Прогрес: {Math.round((currentPage / totalPages) * 100)}%</p>
         </div>
         <div className="reader-layout">
           <div
-              ref={contentRef}
               className="reader-viewer-text"
-              style={{ height: "80vh", overflowY: "auto", padding: "1rem", background: "#fef9e6", color: "#2c2c2c", fontFamily: "Georgia, serif", fontSize: "1.2rem", lineHeight: "1.7", borderRadius: "12px" }}
+              style={{
+                height: "80vh",
+                overflowY: "auto",
+                padding: "2rem",
+                background: "#fef9e6",
+                color: "#2c2c2c",
+                fontFamily: "Georgia, serif",
+                fontSize: "1.2rem",
+                lineHeight: "1.7",
+                borderRadius: "12px",
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word"
+              }}
           >
-            <pre className="book-text" style={{ whiteSpace: "pre-wrap", fontFamily: "inherit" }}>{content}</pre>
+            {currentText}
           </div>
           <NotesPanel notes={notes} addNote={addNote} onDelete={deleteNote} />
         </div>
