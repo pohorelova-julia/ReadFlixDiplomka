@@ -19,15 +19,11 @@ function Reader() {
   const [totalPages, setTotalPages] = useState(1);
   const [pages, setPages] = useState([]);
   const [maxPageReached, setMaxPageReached] = useState(1);
-
-  // Поле вводу для швидкого переходу
   const [inputPage, setInputPage] = useState(currentPage);
 
-  // Налаштування читання
   const [theme, setTheme] = useState(() => localStorage.getItem("readerTheme") || "light");
   const [fontSize, setFontSize] = useState(() => parseInt(localStorage.getItem("readerFontSize"), 10) || 18);
 
-  // Розбиття тексту на сторінки
   const splitIntoPages = useCallback((text, charsPerPage = 3200) => {
     if (!text) return [""];
     const result = [];
@@ -50,7 +46,6 @@ function Reader() {
     return result;
   }, []);
 
-  // Завантаження книги та тексту + кешування в localStorage
   useEffect(() => {
     async function loadBookAndContent() {
       if (!user) {
@@ -94,7 +89,7 @@ function Reader() {
       const initialCurrent = savedCurrent > 0 && savedCurrent <= pgs.length ? savedCurrent : 1;
       setMaxPageReached(initialMax);
       setCurrentPage(initialCurrent);
-      setInputPage(initialCurrent); // синхронізуємо поле вводу
+      setInputPage(initialCurrent);
 
       localStorage.setItem(`reading_total_pages_${id}`, pgs.length.toString());
       setLoading(false);
@@ -103,7 +98,6 @@ function Reader() {
     loadBookAndContent();
   }, [id, user, navigate, splitIntoPages]);
 
-  // Нотатки
   useEffect(() => {
     if (user && id) loadNotes();
   }, [id, user]);
@@ -144,7 +138,6 @@ function Reader() {
     }
   }
 
-  // Збереження прогресу
   const saveProgress = useCallback(async (newMaxPage) => {
     if (!user || !book || !totalPages) return;
     try {
@@ -176,7 +169,6 @@ function Reader() {
     }
   }, [totalPages, maxPageReached, saveProgress, id]);
 
-  // Клавіатурні стрілки
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "ArrowLeft") goToPage(currentPage - 1);
@@ -186,12 +178,10 @@ function Reader() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [currentPage, goToPage]);
 
-  // Синхронізація поля вводу з поточною сторінкою
   useEffect(() => {
     setInputPage(currentPage);
   }, [currentPage]);
 
-  // Функції для поля швидкого переходу
   const handlePageInputChange = (e) => {
     const val = e.target.value;
     if (val === "") {
@@ -206,7 +196,7 @@ function Reader() {
 
   const handlePageKeyDown = (e) => {
     if (e.key === "Enter") {
-      e.target.blur(); // викличе onBlur
+      e.target.blur();
     }
   };
 
@@ -222,7 +212,6 @@ function Reader() {
     goToPage(page);
   };
 
-  // Збереження теми та шрифту
   useEffect(() => {
     localStorage.setItem("readerTheme", theme);
   }, [theme]);
@@ -230,14 +219,22 @@ function Reader() {
     localStorage.setItem("readerFontSize", fontSize);
   }, [fontSize]);
 
+  // ===== ПОКРАЩЕНИЙ ЕКРАН ЗАВАНТАЖЕННЯ =====
   if (loading) {
     return (
-        <div className="reader-container" style={{ textAlign: "center", paddingTop: "3rem" }}>
-          <div className="loader"></div>
-          <p style={{ marginTop: "1rem" }}>Завантаження книги...</p>
+        <div className={`reader-page ${theme === "dark" ? "reader-theme-dark" : "reader-theme-light"}`}>
+          <div className="reader-loading-screen">
+            <div className="reader-loading-content">
+              <div className="loader"></div>
+              <h2>Відкриваємо книгу...</h2>
+              <p>Завантажуємо текст та готуємо сторінки</p>
+              <div className="loading-book-icon">📖</div>
+            </div>
+          </div>
         </div>
     );
   }
+
   if (error) return <div className="reader-container error">{error}</div>;
   if (!book) return <div className="reader-container">Книгу не знайдено.</div>;
   if (!content) return <div className="reader-container">Ця книга не має тексту для онлайн‑читання.</div>;
@@ -247,7 +244,6 @@ function Reader() {
 
   return (
       <div className={`reader-page ${theme === "dark" ? "reader-theme-dark" : "reader-theme-light"}`}>
-        {/* Верхня панель управління */}
         <div className="reader-toolbar">
           <button className="btn btn-secondary" onClick={() => navigate(`/book/${id}`)}>
             ← Назад до книги
@@ -287,7 +283,6 @@ function Reader() {
               </button>
             </div>
 
-            {/* Прогрес-бар */}
             <div className="progress-bar-wrapper" style={{ width: "200px" }}>
               <div className="progress-bar-bg">
                 <div className="progress-bar-fill" style={{ width: `${percent}%` }} />
@@ -297,7 +292,6 @@ function Reader() {
           </div>
 
           <div className="reader-toolbar-right">
-            {/* Тема */}
             <button
                 className="btn btn-outline btn-sm"
                 onClick={() => setTheme(theme === "light" ? "dark" : "light")}
@@ -306,7 +300,6 @@ function Reader() {
               {theme === "light" ? "🌙 Темна" : "☀️ Світла"}
             </button>
 
-            {/* Розмір шрифту */}
             <div className="font-size-control">
               <button className="btn btn-outline btn-sm" onClick={() => setFontSize(Math.max(14, fontSize - 2))}>A-</button>
               <span className="font-size-label">{fontSize}px</span>
@@ -315,14 +308,8 @@ function Reader() {
           </div>
         </div>
 
-        {/* Основний контент */}
         <div className="reader-layout">
-          <div
-              className="reader-viewer-text"
-              style={{
-                fontSize: `${fontSize}px`,
-              }}
-          >
+          <div className="reader-viewer-text" style={{ fontSize: `${fontSize}px` }}>
             <div className="page-content">{currentText}</div>
           </div>
           <NotesPanel notes={notes} addNote={addNote} onDelete={deleteNote} />
