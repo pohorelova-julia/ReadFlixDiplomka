@@ -1,0 +1,343 @@
+/* ===== Читалка – теми та базові стилі ===== */
+.reader-page {
+    min-height: 100vh;
+    padding: 24px;
+    transition: background 0.3s, color 0.3s;
+}
+
+/* ------------------------------------------------------------------ */
+/* СВІТЛА ТЕМА (папір)                                                */
+/* ------------------------------------------------------------------ */
+.reader-theme-light {
+    background: #f8f4e6;
+    color: #1e1e1e;
+}
+
+.reader-theme-light .reader-viewer-text {
+    background: #ffffff;
+    border: 1px solid #d6ceb8;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+
+.reader-theme-light .reader-toolbar {
+    border-bottom-color: rgba(0,0,0,0.1);
+    color: #333;
+}
+
+.reader-theme-light .btn-outline {
+    border-color: #b0a288;
+    color: #3e3a2f;
+}
+.reader-theme-light .btn-outline:hover {
+    background: rgba(0,0,0,0.03);
+    border-color: #8c8266;
+}
+
+.reader-theme-light .progress-bar-bg {
+    background: rgba(0,0,0,0.08);
+}
+
+/* Нотатки у світлій темі */
+.reader-theme-light .notes-panel {
+    background: #fefcf5;
+    border: 1px solid #d6ceb8;
+    color: #2c2c2c;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+}
+
+.reader-theme-light .notes-panel textarea {
+    background: #ffffff;
+    border: 1px solid #c5bda7;
+    color: #1e1e1e;
+}
+.reader-theme-light .notes-panel textarea::placeholder {
+    color: #8f8f8f;
+}
+
+.reader-theme-light .note-card {
+    background: #faf7ef;
+    border: 1px solid #e4dcc8;
+    color: #2c2c2c;
+}
+
+.reader-theme-light .btn-danger.small {
+    background: #c0392b;
+    border: none;
+    color: white;
+}
+.reader-theme-light .btn-danger.small:hover {
+    background: #a93226;
+}
+
+/* ------------------------------------------------------------------ */
+/* ТЕМНА ТЕМА (нічна)                                                  */
+/* ------------------------------------------------------------------ */
+.reader-theme-dark {
+    background: #0f0f0f;
+    color: #e0e0e0;
+}
+
+.reader-theme-dark .reader-viewer-text {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.reader-theme-dark .btn-outline {
+    color: #ccc;
+}
+
+.reader-theme-dark .progress-bar-bg {
+    background: rgba(255,255,255,0.1);
+}
+
+/* Нотатки у темній темі */
+.reader-theme-dark .notes-panel {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    color: #ccc;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+}
+
+.reader-theme-dark .notes-panel textarea {
+    background: #121212;
+    border: 1px solid #3a3a3a;
+    color: #e0e0e0;
+}
+.reader-theme-dark .notes-panel textarea::placeholder {
+    color: #777;
+}
+
+.reader-theme-dark .note-card {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    color: #ddd;
+}
+
+.reader-theme-dark .btn-danger.small {
+    background: #8a1616;
+    color: white;
+}
+.reader-theme-dark .btn-danger.small:hover {
+    background: #a61b1b;
+}
+
+/* ------------------------------------------------------------------ */
+/* Верхня панель                                                       */
+/* ------------------------------------------------------------------ */
+.reader-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 12px 0 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(128,128,128,0.25);
+}
+
+.reader-toolbar-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.page-navigation {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.page-indicator {
+    font-weight: 600;
+    min-width: 100px;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.progress-bar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.progress-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: rgba(128,128,128,0.2);
+    border-radius: 6px;
+    overflow: hidden;
+    width: 160px;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: #e50914;
+    border-radius: 6px;
+    transition: width 0.3s ease;
+}
+
+.progress-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    min-width: 45px;
+    text-align: right;
+}
+
+.reader-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.font-size-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.font-size-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    min-width: 45px;
+    text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Основний вміст (читалка + нотатки)                                  */
+/* ------------------------------------------------------------------ */
+.reader-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 28px;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.reader-viewer-text {
+    padding: 48px 56px;
+    border-radius: 12px;
+    line-height: 1.75;
+    min-height: 75vh;
+    max-height: 85vh;
+    overflow-y: auto;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    transition: background 0.3s, color 0.3s;
+    white-space: pre-wrap;
+    word-break: break-word;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.page-content {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+/* Загальні стилі для панелі нотаток (обидві теми) */
+.notes-panel {
+    padding: 1.4rem;
+    border-radius: 12px;
+    height: fit-content;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.notes-panel h3 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.notes-panel textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+.notes-panel textarea:focus {
+    outline: none;
+}
+
+.reader-theme-light .notes-panel textarea:focus {
+    border-color: #b0a288;
+    box-shadow: 0 0 0 2px rgba(176,162,136,0.3);
+}
+
+.reader-theme-dark .notes-panel textarea:focus {
+    border-color: #e50914;
+    box-shadow: 0 0 0 2px rgba(229,9,20,0.3);
+}
+
+.notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.note-card {
+    padding: 12px;
+    border-radius: 10px;
+    transition: background 0.2s;
+}
+
+.note-card p {
+    margin-top: 0;
+    margin-bottom: 6px;
+    line-height: 1.5;
+}
+
+.note-card small {
+    display: block;
+    margin-bottom: 8px;
+    opacity: 0.7;
+}
+
+/* Стилі для .error в читалці */
+.reader-container.error {
+    color: #e50914;
+    text-align: center;
+    padding: 3rem;
+    font-size: 1.1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Адаптивність                                                        */
+/* ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+    .reader-layout {
+        grid-template-columns: 1fr;
+    }
+    .reader-viewer-text {
+        padding: 24px 32px;
+        border-radius: 8px;
+        max-height: 65vh;
+    }
+    .reader-toolbar {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .reader-page {
+        padding: 12px;
+    }
+    .reader-toolbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .reader-viewer-text {
+        padding: 16px 20px;
+        font-size: 16px;
+    }
+    .font-size-control {
+        gap: 4px;
+    }
+}

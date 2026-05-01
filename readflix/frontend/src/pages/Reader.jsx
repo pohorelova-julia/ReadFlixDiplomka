@@ -1,5 +1,5 @@
 // frontend/src/pages/Reader.jsx
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import NotesPanel from "../components/NotesPanel";
@@ -18,9 +18,13 @@ function Reader() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [pages, setPages] = useState([]);
-  const [maxPageReached, setMaxPageReached] = useState(1); // реально прочитано сторінок
+  const [maxPageReached, setMaxPageReached] = useState(1);
 
-  // Розбиття тексту на сторінки (≈ 3200 символів)
+  // Налаштування читання
+  const [theme, setTheme] = useState(() => localStorage.getItem("readerTheme") || "light");
+  const [fontSize, setFontSize] = useState(() => parseInt(localStorage.getItem("readerFontSize"), 10) || 18);
+
+  // Розбиття тексту на сторінки (~3200 символів)
   const splitIntoPages = useCallback((text, charsPerPage = 3200) => {
     if (!text) return [""];
     const result = [];
@@ -43,7 +47,7 @@ function Reader() {
     return result;
   }, []);
 
-  // Завантаження книги та контенту
+  // Завантаження книги та тексту + кешування в localStorage
   useEffect(() => {
     async function loadBookAndContent() {
       if (!user) {
@@ -54,31 +58,42 @@ function Reader() {
       try {
         const bookData = await apiFetch(`/books/${id}`);
         setBook(bookData);
-        const contentData = await apiFetch(`/books/${id}/content`);
-        const fullText = contentData.content;
-        setContent(fullText);
 
-        const pgs = splitIntoPages(fullText);
-        setPages(pgs);
-        setTotalPages(pgs.length);
-
-        // Відновлення збереженої позиції
-        const savedMaxPage = parseInt(localStorage.getItem(`reading_max_page_${id}`), 10);
-        const savedCurrentPage = parseInt(localStorage.getItem(`reading_current_page_${id}`), 10);
-        const initialMax = savedMaxPage > 0 ? savedMaxPage : 1;
-        const initialCurrent = savedCurrentPage > 0 && savedCurrentPage <= pgs.length ? savedCurrentPage : 1;
-        setMaxPageReached(initialMax);
-        setCurrentPage(initialCurrent);
-
-        // Зберігаємо загальну кількість сторінок для BookPage
-        localStorage.setItem(`reading_total_pages_${id}`, pgs.length.toString());
+        // Перевіряємо localStorage – чи є закешований текст
+        const cachedContent = localStorage.getItem(`book_content_${id}`);
+        if (cachedContent) {
+          processContent(cachedContent);
+        } else {
+          const contentData = await apiFetch(`/books/${id}/content`);
+          const fullText = contentData.content;
+          try {
+            localStorage.setItem(`book_content_${id}`, fullText);
+          } catch (e) {
+            console.warn("Текст завеликий для localStorage");
+          }
+          processContent(fullText);
+        }
       } catch (err) {
         console.error(err);
         setError(err.message || "Не вдалося завантажити книгу");
-      } finally {
         setLoading(false);
       }
     }
+
+    function processContent(fullText) {
+      setContent(fullText);
+      const pgs = splitIntoPages(fullText);
+      setPages(pgs);
+      setTotalPages(pgs.length);
+
+      const savedMax = parseInt(localStorage.getItem(`reading_max_page_${id}`), 10);
+      const savedCurrent = parseInt(localStorage.getItem(`reading_current_page_${id}`), 10);
+      setMaxPageReached(savedMax > 0 ? savedMax : 1);
+      setCurrentPage(savedCurrent > 0 && savedCurrent <= pgs.length ? savedCurrent : 1);
+      localStorage.setItem(`reading_total_pages_${id}`, pgs.length.toString());
+      setLoading(false);
+    }
+
     loadBookAndContent();
   }, [id, user, navigate, splitIntoPages]);
 
@@ -123,7 +138,7 @@ function Reader() {
     }
   }
 
-  // Збереження прогресу: відправляємо максимальну досягнуту сторінку
+  // Збереження прогресу
   const saveProgress = useCallback(async (newMaxPage) => {
     if (!user || !book || !totalPages) return;
     try {
@@ -131,36 +146,31 @@ function Reader() {
         method: "POST",
         body: JSON.stringify({
           bookId: id,
-          pagesRead: newMaxPage, // реальна кількість прочитаних сторінок
+          pagesRead: newMaxPage,
           totalMinutes: 0,
         }),
       });
-      // Зберігаємо в localStorage для відновлення
       localStorage.setItem(`reading_max_page_${id}`, newMaxPage.toString());
       localStorage.setItem(`reading_current_page_${id}`, currentPage.toString());
       localStorage.setItem(`reading_total_pages_${id}`, totalPages.toString());
     } catch (err) {
-      console.error("Помилка збереження прогресу", err);
+      console.error("Помилка збереження", err);
     }
   }, [user, book, id, totalPages, currentPage]);
 
-  // Навігація
   const goToPage = useCallback((page) => {
     const newPage = Math.min(Math.max(page, 1), totalPages);
     setCurrentPage(newPage);
-
-    // Оновлюємо maxPageReached, якщо перейшли далі
     if (newPage > maxPageReached) {
       const newMax = newPage;
       setMaxPageReached(newMax);
       saveProgress(newMax);
     } else {
-      // Зберігаємо поточну позицію, але не змінюємо max
       localStorage.setItem(`reading_current_page_${id}`, newPage.toString());
     }
   }, [totalPages, maxPageReached, saveProgress, id]);
 
-  // Клавіатурна навігація
+  // Клавіатурні стрілки
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "ArrowLeft") goToPage(currentPage - 1);
@@ -170,65 +180,95 @@ function Reader() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [currentPage, goToPage]);
 
-  if (loading) return <div className="reader-container">Завантаження книги...</div>;
+  // Збереження теми та шрифту
+  useEffect(() => {
+    localStorage.setItem("readerTheme", theme);
+  }, [theme]);
+  useEffect(() => {
+    localStorage.setItem("readerFontSize", fontSize);
+  }, [fontSize]);
+
+  if (loading) {
+    return (
+        <div className="reader-container" style={{ textAlign: "center", paddingTop: "3rem" }}>
+          <div className="loader"></div>
+          <p style={{ marginTop: "1rem" }}>Завантаження книги...</p>
+        </div>
+    );
+  }
   if (error) return <div className="reader-container error">{error}</div>;
   if (!book) return <div className="reader-container">Книгу не знайдено.</div>;
-  if (!content) return <div className="reader-container">Ця книга не має тексту для онлайн‑читання. Спробуйте інше видання.</div>;
+  if (!content) return <div className="reader-container">Ця книга не має тексту для онлайн‑читання.</div>;
 
   const currentText = pages[currentPage - 1] || "";
+  const percent = Math.round((maxPageReached / totalPages) * 100);
 
   return (
-      <div className="reader-page">
+      <div className={`reader-page ${theme === "dark" ? "reader-theme-dark" : "reader-theme-light"}`}>
+        {/* Верхня панель управління */}
         <div className="reader-toolbar">
-          <div className="reader-actions">
-            <button className="btn btn-secondary" onClick={() => navigate(`/book/${id}`)}>
-              ← Назад до книги
-            </button>
+          <button className="btn btn-secondary" onClick={() => navigate(`/book/${id}`)}>
+            ← Назад до книги
+          </button>
+
+          <div className="reader-toolbar-center">
+            <div className="page-navigation">
+              <button
+                  className="btn btn-outline"
+                  onClick={() => goToPage(currentPage - 1)}
+                  disabled={currentPage <= 1}
+              >
+                ←
+              </button>
+              <span className="page-indicator">
+              {currentPage} / {totalPages}
+            </span>
+              <button
+                  className="btn btn-outline"
+                  onClick={() => goToPage(currentPage + 1)}
+                  disabled={currentPage >= totalPages}
+              >
+                →
+              </button>
+            </div>
+
+            {/* Прогрес-бар */}
+            <div className="progress-bar-wrapper" style={{ width: "200px" }}>
+              <div className="progress-bar-bg">
+                <div className="progress-bar-fill" style={{ width: `${percent}%` }} />
+              </div>
+              <span className="progress-label">{percent}%</span>
+            </div>
           </div>
 
-          <div className="page-navigation">
+          <div className="reader-toolbar-right">
+            {/* Тема */}
             <button
-                className="btn btn-outline"
-                onClick={() => goToPage(currentPage - 1)}
-                disabled={currentPage <= 1}
+                className="btn btn-outline btn-sm"
+                onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+                title="Змінити тему"
             >
-              ← Попередня
+              {theme === "light" ? "🌙 Темна" : "☀️ Світла"}
             </button>
-            <span className="page-indicator">
-            Сторінка {currentPage} з {totalPages}
-          </span>
-            <button
-                className="btn btn-outline"
-                onClick={() => goToPage(currentPage + 1)}
-                disabled={currentPage >= totalPages}
-            >
-              Наступна →
-            </button>
-          </div>
 
-          <p className="muted">
-            Прочитано: {maxPageReached} / {totalPages} сторінок ({Math.round((maxPageReached / totalPages) * 100)}%)
-          </p>
+            {/* Розмір шрифту */}
+            <div className="font-size-control">
+              <button className="btn btn-outline btn-sm" onClick={() => setFontSize(Math.max(14, fontSize - 2))}>A-</button>
+              <span className="font-size-label">{fontSize}px</span>
+              <button className="btn btn-outline btn-sm" onClick={() => setFontSize(Math.min(28, fontSize + 2))}>A+</button>
+            </div>
+          </div>
         </div>
 
+        {/* Основний контент */}
         <div className="reader-layout">
           <div
               className="reader-viewer-text"
               style={{
-                height: "80vh",
-                overflowY: "auto",
-                padding: "2rem",
-                background: "#fef9e6",
-                color: "#2c2c2c",
-                fontFamily: "Georgia, serif",
-                fontSize: "1.2rem",
-                lineHeight: "1.7",
-                borderRadius: "12px",
-                whiteSpace: "pre-wrap",
-                wordBreak: "break-word",
+                fontSize: `${fontSize}px`,
               }}
           >
-            {currentText}
+            <div className="page-content">{currentText}</div>
           </div>
           <NotesPanel notes={notes} addNote={addNote} onDelete={deleteNote} />
         </div>
