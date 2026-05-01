@@ -20,11 +20,14 @@ function Reader() {
   const [pages, setPages] = useState([]);
   const [maxPageReached, setMaxPageReached] = useState(1);
 
+  // Поле вводу для швидкого переходу
+  const [inputPage, setInputPage] = useState(currentPage);
+
   // Налаштування читання
   const [theme, setTheme] = useState(() => localStorage.getItem("readerTheme") || "light");
   const [fontSize, setFontSize] = useState(() => parseInt(localStorage.getItem("readerFontSize"), 10) || 18);
 
-  // Розбиття тексту на сторінки (~3200 символів)
+  // Розбиття тексту на сторінки
   const splitIntoPages = useCallback((text, charsPerPage = 3200) => {
     if (!text) return [""];
     const result = [];
@@ -59,7 +62,6 @@ function Reader() {
         const bookData = await apiFetch(`/books/${id}`);
         setBook(bookData);
 
-        // Перевіряємо localStorage – чи є закешований текст
         const cachedContent = localStorage.getItem(`book_content_${id}`);
         if (cachedContent) {
           processContent(cachedContent);
@@ -88,8 +90,12 @@ function Reader() {
 
       const savedMax = parseInt(localStorage.getItem(`reading_max_page_${id}`), 10);
       const savedCurrent = parseInt(localStorage.getItem(`reading_current_page_${id}`), 10);
-      setMaxPageReached(savedMax > 0 ? savedMax : 1);
-      setCurrentPage(savedCurrent > 0 && savedCurrent <= pgs.length ? savedCurrent : 1);
+      const initialMax = savedMax > 0 ? savedMax : 1;
+      const initialCurrent = savedCurrent > 0 && savedCurrent <= pgs.length ? savedCurrent : 1;
+      setMaxPageReached(initialMax);
+      setCurrentPage(initialCurrent);
+      setInputPage(initialCurrent); // синхронізуємо поле вводу
+
       localStorage.setItem(`reading_total_pages_${id}`, pgs.length.toString());
       setLoading(false);
     }
@@ -180,6 +186,42 @@ function Reader() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [currentPage, goToPage]);
 
+  // Синхронізація поля вводу з поточною сторінкою
+  useEffect(() => {
+    setInputPage(currentPage);
+  }, [currentPage]);
+
+  // Функції для поля швидкого переходу
+  const handlePageInputChange = (e) => {
+    const val = e.target.value;
+    if (val === "") {
+      setInputPage("");
+      return;
+    }
+    const num = parseInt(val, 10);
+    if (!isNaN(num)) {
+      setInputPage(num);
+    }
+  };
+
+  const handlePageKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.target.blur(); // викличе onBlur
+    }
+  };
+
+  const handlePageBlur = () => {
+    if (inputPage === "" || inputPage < 1) {
+      setInputPage(currentPage);
+      return;
+    }
+    let page = parseInt(inputPage, 10);
+    if (isNaN(page)) page = currentPage;
+    page = Math.min(Math.max(page, 1), totalPages);
+    setInputPage(page);
+    goToPage(page);
+  };
+
   // Збереження теми та шрифту
   useEffect(() => {
     localStorage.setItem("readerTheme", theme);
@@ -220,9 +262,22 @@ function Reader() {
               >
                 ←
               </button>
-              <span className="page-indicator">
-              {currentPage} / {totalPages}
-            </span>
+
+              <div className="page-jump">
+                <input
+                    type="number"
+                    className="page-input"
+                    min={1}
+                    max={totalPages}
+                    value={inputPage}
+                    onChange={handlePageInputChange}
+                    onKeyDown={handlePageKeyDown}
+                    onBlur={handlePageBlur}
+                    aria-label="Номер сторінки"
+                />
+                <span className="page-total">/ {totalPages}</span>
+              </div>
+
               <button
                   className="btn btn-outline"
                   onClick={() => goToPage(currentPage + 1)}

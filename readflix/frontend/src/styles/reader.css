@@ -149,13 +149,60 @@
     gap: 16px;
 }
 
-.page-indicator {
-    font-weight: 600;
-    min-width: 100px;
-    text-align: center;
-    font-size: 1.1rem;
+/* Поле швидкого переходу */
+.page-jump {
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
+.page-input {
+    width: 60px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 500;
+    background: inherit;
+    color: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield; /* Firefox */
+}
+.page-input::-webkit-outer-spin-button,
+.page-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.reader-theme-light .page-input {
+    border-color: #b0a288;
+    background: #fff;
+    color: #1e1e1e;
+}
+.reader-theme-light .page-input:focus {
+    border-color: #8c8266;
+    box-shadow: 0 0 0 2px rgba(176,162,136,0.3);
+    outline: none;
+}
+
+.reader-theme-dark .page-input {
+    border-color: #444;
+    background: #1a1a1a;
+    color: #e0e0e0;
+}
+.reader-theme-dark .page-input:focus {
+    border-color: #e50914;
+    box-shadow: 0 0 0 2px rgba(229,9,20,0.3);
+    outline: none;
+}
+
+.page-total {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+/* Прогрес-бар */
 .progress-bar-wrapper {
     display: flex;
     align-items: center;
@@ -234,7 +281,7 @@
     margin: 0 auto;
 }
 
-/* Загальні стилі для панелі нотаток (обидві теми) */
+/* Загальні стилі для панелі нотаток */
 .notes-panel {
     padding: 1.4rem;
     border-radius: 12px;
