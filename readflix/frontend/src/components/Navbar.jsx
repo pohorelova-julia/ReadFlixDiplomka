@@ -37,7 +37,17 @@ function Navbar() {
         setDropdownOpen(false);
     };
 
-    const goToWarnings = () => {
+    const handleProfileClick = () => {
+        navigate("/profile");
+        setDropdownOpen(false);
+    };
+
+    const handleFriendsClick = () => {
+        navigate("/friends");
+        setDropdownOpen(false);
+    };
+
+    const handleWarningsClick = () => {
         navigate("/profile#warnings");
         setDropdownOpen(false);
     };
@@ -55,8 +65,6 @@ function Navbar() {
                 <nav className="nav-links">
                     <Link to="/">Головна</Link>
                     <Link to="/library">Бібліотека</Link>
-                    <Link to="/profile">Профіль</Link>
-                    <Link to="/friends">Друзі</Link>
                     {isAdmin && <Link to="/admin">Адмінка</Link>}
                 </nav>
             </div>
@@ -82,7 +90,7 @@ function Navbar() {
                                         className="warnings-badge"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            goToWarnings();
+                                            handleWarningsClick();
                                         }}
                                         title="Переглянути попередження"
                                     >
@@ -94,23 +102,30 @@ function Navbar() {
                         </button>
                         {dropdownOpen && (
                             <div className="dropdown-menu">
+                                <button className="dropdown-item" onClick={handleProfileClick}>
+                                    <span className="dropdown-item-icon">👤</span> Профіль
+                                </button>
+                                <button className="dropdown-item" onClick={handleFriendsClick}>
+                                    <span className="dropdown-item-icon">👥</span> Друзі
+                                </button>
                                 {warningsCount > 0 && (
-                                    <button className="dropdown-item warning-item-menu" onClick={goToWarnings}>
-                                        ⚠️ Попередження ({warningsCount})
+                                    <button className="dropdown-item warning-item-menu" onClick={handleWarningsClick}>
+                                        <span className="dropdown-item-icon">⚠️</span> Попередження ({warningsCount})
                                     </button>
                                 )}
+                                <div className="dropdown-divider" />
                                 <button className="dropdown-item" onClick={handleLogout}>
-                                    Вийти
+                                    <span className="dropdown-item-icon">🚪</span> Вийти
                                 </button>
                             </div>
                         )}
                     </div>
                 ) : (
                     <>
-                        <Link className="btn btn-outline" to="/login">
+                        <Link className="btn btn-outline nav-auth-btn" to="/login">
                             Увійти
                         </Link>
-                        <Link className="btn btn-primary" to="/register">
+                        <Link className="btn btn-primary nav-auth-btn" to="/register">
                             Реєстрація
                         </Link>
                     </>
