@@ -1,0 +1,18 @@
+/* ===== Reset & Base ===== */
+body {
+    background: #0b0b0b;
+    color: white;
+    margin: 0;
+    font-family: 'Inter', Arial, Helvetica, sans-serif;
+}
+
+/* ===== Типографія ===== */
+.loading,
+.muted {
+    color: #aaa;
+}
+
+/* Клас для сторінки */
+.page {
+    padding: 40px;
+}
