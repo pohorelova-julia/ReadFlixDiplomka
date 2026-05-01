@@ -58,7 +58,6 @@ function Friends() {
             await apiFetch(`/friends/request/${userId}`, { method: "POST" });
             alert("Запит надіслано");
             loadAllData();
-            // Оновити пошук, щоб кнопка змінила стан
             setSearchResults(prev => prev.map(u =>
                 u.id === userId ? { ...u, requestSent: true } : u
             ));
@@ -213,22 +212,30 @@ function Friends() {
                 )}
 
                 {activeTab === "search" && (
-                    <div className="search-section">
-                        <div className="search-box">
+                    <div className="search-section-friends">
+                        <div className="search-box-friends">
+                            <span className="search-icon-friends">🔍</span>
                             <input
                                 type="text"
                                 placeholder="Введіть ім'я або email..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                                className="search-input-friends"
                             />
-                            <button className="btn btn-primary" onClick={handleSearch} disabled={searching}>
+                            <button
+                                className="btn btn-primary search-btn-friends"
+                                onClick={handleSearch}
+                                disabled={searching}
+                            >
                                 {searching ? "Пошук..." : "Знайти"}
                             </button>
                         </div>
                         <div className="search-results">
                             {searchResults.length === 0 && searchQuery.length >= 2 && !searching && (
-                                <p className="muted">Нічого не знайдено</p>
+                                <p className="muted" style={{ textAlign: "center", padding: "1rem" }}>
+                                    Нічого не знайдено
+                                </p>
                             )}
                             {searchResults.map(user => {
                                 const isFriend = friends.some(f => f.id === user.id);

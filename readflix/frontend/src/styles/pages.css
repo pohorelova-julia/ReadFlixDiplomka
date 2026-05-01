@@ -62,7 +62,7 @@
     width: 100px;
 }
 
-/* ===== Читалка (текстова) ===== */
+/* ===== Читалка (текстова) – базові класи ===== */
 .reader-toolbar {
     display: flex;
     justify-content: space-between;
@@ -109,12 +109,6 @@
     padding: 0;
 }
 
-/* Темна тема для читалки */
-@media (prefers-color-scheme: dark) {
-    .reader-container { background: #1e1e1e; color: #e0e0e0; }
-    .reader-header { border-bottom-color: #444; }
-}
-
 /* ===== Нотатки ===== */
 .notes-panel {
     background: #141414;
@@ -126,6 +120,11 @@
     height: 90px;
     margin-bottom: 10px;
     resize: vertical;
+    background: #1f1f1f;
+    border: 1px solid #3a3a3a;
+    color: white;
+    border-radius: 6px;
+    padding: 10px;
 }
 .notes-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .note-card { background: #1b1b1b; padding: 12px; border-radius: 8px; }
@@ -452,4 +451,61 @@
 .library-status-select option {
     background: #1f1f1f;
     color: #e0e0e0;
+}
+
+/* ===== Пошук на сторінці друзів ===== */
+.search-section-friends {
+    padding: 0 0 1.5rem;
+}
+
+.search-box-friends {
+    display: flex;
+    align-items: center;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 50px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    max-width: 600px;
+    margin: 0 auto 1.5rem;
+}
+
+.search-box-friends:focus-within {
+    border-color: #e50914;
+    box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.2);
+}
+
+.search-icon-friends {
+    padding-left: 1.2rem;
+    font-size: 1.1rem;
+    color: #aaa;
+    display: flex;
+    align-items: center;
+}
+
+.search-input-friends {
+    flex: 1;
+    padding: 0.9rem 0.8rem;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e0e0e0;
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+.search-input-friends::placeholder {
+    color: #777;
+}
+
+.search-btn-friends {
+    border-radius: 0 50px 50px 0 !important;
+    padding: 0.9rem 1.8rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.search-btn-friends:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
 }

@@ -164,4 +164,12 @@
     .highlight-stat .stat-number {
         font-size: 1.8rem;
     }
+
+    /* Адмін-панель */
+    .admin-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .admin-tabs {
+        justify-content: center;
+    }
 }
