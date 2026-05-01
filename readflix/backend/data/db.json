@@ -246,9 +246,9 @@
       "id": "1777649960678",
       "userId": "1775214544577",
       "bookId": "84",
-      "pagesRead": 100,
+      "pagesRead": 8,
       "totalMinutes": 0,
-      "updatedAt": "2026-05-01T15:39:20.678Z"
+      "updatedAt": "2026-05-01T16:05:07.602Z"
     },
     {
       "id": "1777650021688",
@@ -262,9 +262,9 @@
       "id": "1777650126118",
       "userId": "1776332324713",
       "bookId": "2701",
-      "pagesRead": 3,
+      "pagesRead": 132,
       "totalMinutes": 0,
-      "updatedAt": "2026-05-01T15:43:13.290Z"
+      "updatedAt": "2026-05-01T16:05:47.666Z"
     }
   ],
   "stats": [
@@ -290,13 +290,13 @@
       "id": "1777649960681",
       "userId": "1775214544577",
       "date": "2026-05-01",
-      "pages": 100
+      "pages": 106
     },
     {
       "id": "1777650021691",
       "userId": "1776332324713",
       "date": "2026-05-01",
-      "pages": 302
+      "pages": 432
     }
   ],
   "library": [
@@ -422,208 +422,6 @@
       "createdAt": "2026-04-06T13:11:51.446Z"
     },
     {
-      "id": "1775565234904",
-      "userId": "1775214544577",
-      "title": "Світова література. 8 клас: Авторські уроки",
-      "author": "Л. А. Чередник",
-      "pages": 225,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=Si6JL8UNhu8C&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE73YN3uGxmQIso5n-QY9A4R-OnnmzBoheUiE4ZvgSIyj0SkeRdW0EvinmQeLl3wnS6szZ-yw-vIeQGIeUQLk59pDhLTqZw30BHaGPIIOTxFcx5wfems5bsAhvCE0M0CWmkdJMENC&source=gbs_api",
-      "googleBooksId": "Si6JL8UNhu8C",
-      "createdAt": "2026-04-07T12:33:54.904Z",
-      "status": "completed"
-    },
-    {
-      "id": "1775565957750",
-      "userId": "1775214544577",
-      "title": "Художня література і духовне життя суспільства",
-      "author": "Невідомий автор",
-      "pages": 282,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=HHsjAAAAMAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
-      "googleBooksId": "HHsjAAAAMAAJ",
-      "createdAt": "2026-04-07T12:45:57.750Z"
-    },
-    {
-      "id": "1775565977952",
-      "userId": "1775214544577",
-      "title": "Книга ночі",
-      "author": "Голлі Блек",
-      "pages": 467,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=4j4oEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-      "googleBooksId": "4j4oEQAAQBAJ",
-      "createdAt": "2026-04-07T12:46:17.952Z"
-    },
-    {
-      "id": "1775565990853",
-      "userId": "1775214544577",
-      "title": "Книга інших місць",
-      "author": "Кіану Рівз",
-      "pages": 350,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=XKOzEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-      "googleBooksId": "XKOzEQAAQBAJ",
-      "createdAt": "2026-04-07T12:46:30.853Z"
-    },
-    {
-      "id": "1775567019232",
-      "userId": "1775214544577",
-      "title": "Вигнанець і навчена відьма",
-      "author": "Андрій Кокотюха",
-      "pages": 304,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=vTo6EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-      "googleBooksId": "vTo6EAAAQBAJ",
-      "createdAt": "2026-04-07T13:03:39.232Z"
-    },
-    {
-      "id": "1775577401795",
-      "userId": "1775214544577",
-      "title": "Сад Гетсиманський",
-      "author": "Іван Багряний",
-      "pages": 663,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=MxgREAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE70E52oGU6BFnfODhRORft2pSwCh7e8DZRVwFgdJ_9Hjd-ITBeAQahWvspzf42wpH5MGamLuzq1rotgunc9BPI6RVOvJgyUlXTDTvUNmzuW8d3J-suMutvsCQBc4Vp9IDkyuar8l&source=gbs_api",
-      "googleBooksId": "MxgREAAAQBAJ",
-      "createdAt": "2026-04-07T15:56:41.795Z"
-    },
-    {
-      "id": "1776336241312",
-      "userId": "1775214544577",
-      "title": "Fantasy",
-      "author": "Adam Roberts",
-      "pages": 297,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=78I4EQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-      "googleBooksId": "78I4EQAAQBAJ",
-      "status": "in_progress",
-      "createdAt": "2026-04-16T10:44:01.312Z"
-    },
-    {
-      "id": "1776336325579",
-      "userId": "1775214544577",
-      "title": "Всі мої ключі і Ґайя. Книга перша",
-      "author": "Матолінець Наталія",
-      "pages": 416,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/publisher/content?id=Yl-0EAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&imgtk=AFLRE72ZjecmudWG-hA4XN2kiXO-lEMjh9NGfvYT6OPjBpzhq3SlhMUB9A9WVGXqNjsLnHulGNJEuMkqp68ysTeQ3khepVgnvo9BD2U7pzt8GXlnx1RFeRMFFdWGSInOsXlCekZ0XRqF&source=gbs_api",
-      "googleBooksId": "Yl-0EAAAQBAJ",
-      "status": "in_progress",
-      "createdAt": "2026-04-16T10:45:25.579Z"
-    },
-    {
-      "id": "1776426511895",
-      "userId": "1775214544577",
-      "title": "Fiction Books",
-      "author": "Ivan King",
-      "pages": 49,
-      "type": "online",
-      "progress": 0,
-      "cover": "http://books.google.com/books/content?id=0T3VDQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-      "googleBooksId": "0T3VDQAAQBAJ",
-      "status": "in_progress",
-      "createdAt": "2026-04-17T11:48:31.895Z"
-    },
-    {
-      "id": "1776689011217",
-      "userId": "1775214544577",
-      "title": "Alice's Adventures in Wonderland",
-      "author": "Carroll, Lewis",
-      "pages": 0,
-      "type": "online",
-      "progress": 0,
-      "cover": "https://www.gutenberg.org/cache/epub/11/pg11.cover.medium.jpg",
-      "googleBooksId": "11",
-      "status": "in_progress",
-      "createdAt": "2026-04-20T12:43:31.217Z"
-    },
-    {
-      "id": "1776689140541",
-      "userId": "1775214544577",
-      "title": "The Time Machine",
-      "author": "Wells, H. G. (Herbert George)",
-      "pages": 0,
-      "type": "online",
-      "progress": 0,
-      "cover": "https://www.gutenberg.org/cache/epub/35/pg35.cover.medium.jpg",
-      "googleBooksId": "35",
-      "status": "in_progress",
-      "createdAt": "2026-04-20T12:45:40.541Z"
-    },
-    {
-      "id": "1776689401957",
-      "userId": "1775214544577",
-      "title": "A Study in Scarlet",
-      "author": "Doyle, Arthur Conan",
-      "pages": 0,
-      "type": "online",
-      "progress": 0,
-      "cover": "https://www.gutenberg.org/cache/epub/244/pg244.cover.medium.jpg",
-      "googleBooksId": "244",
-      "status": "in_progress",
-      "createdAt": "2026-04-20T12:50:01.957Z"
-    },
-    {
-      "id": "1776702190642",
-      "userId": "1775214544577",
-      "title": "Romeo and Juliet",
-      "author": "Shakespeare, William",
-      "pages": 0,
-      "type": "online",
-      "progress": 0,
-      "cover": "https://www.gutenberg.org/cache/epub/1513/pg1513.cover.medium.jpg",
-      "googleBooksId": "1513",
-      "status": "completed",
-      "createdAt": "2026-04-20T16:23:10.642Z"
-    },
-    {
-      "id": "1776703849482",
-      "userId": "1775214544577",
-      "title": "анивачни",
-      "author": "рчвакиіч",
-      "pages": 46,
-      "type": "pdf",
-      "progress": 0,
-      "cover": "/uploads/1776703849472-cat3.jpg",
-      "filePath": "/uploads/1776703849464-Osnovy-prohramuvannia-1.pdf",
-      "createdAt": "2026-04-20T16:50:49.482Z"
-    },
-    {
-      "id": "1776704739728",
-      "userId": "1775214544577",
-      "title": "Moby Dick; Or, The Whale",
-      "author": "Melville, Herman",
-      "pages": 0,
-      "type": "online",
-      "progress": 0,
-      "cover": "https://www.gutenberg.org/cache/epub/2701/pg2701.cover.medium.jpg",
-      "googleBooksId": "2701",
-      "status": "in_progress",
-      "createdAt": "2026-04-20T17:05:39.728Z"
-    },
-    {
-      "id": "1776763200322",
-      "userId": "1775214544577",
-      "title": "Pride and Prejudice",
-      "author": "Austen, Jane",
-      "pages": 0,
-      "type": "online",
-      "progress": 0,
-      "cover": "https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg",
-      "googleBooksId": "1342",
-      "status": "in_progress",
-      "createdAt": "2026-04-21T09:20:00.322Z"
-    },
-    {
       "id": "1777648809515",
       "userId": "1775214544577",
       "title": "Frankenstein; or, the modern prometheus",
@@ -648,6 +446,19 @@
       "googleBooksId": "84",
       "status": "in_progress",
       "createdAt": "2026-05-01T15:40:12.380Z"
+    },
+    {
+      "id": "1777651297420",
+      "userId": "1776332324713",
+      "title": "Moby Dick; Or, The Whale",
+      "author": "Melville, Herman",
+      "pages": 0,
+      "type": "online",
+      "progress": 0,
+      "cover": "https://www.gutenberg.org/cache/epub/2701/pg2701.cover.medium.jpg",
+      "googleBooksId": "2701",
+      "status": "in_progress",
+      "createdAt": "2026-05-01T16:01:37.420Z"
     }
   ],
   "reminders": [

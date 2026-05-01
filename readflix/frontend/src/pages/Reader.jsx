@@ -9,7 +9,6 @@ function Reader() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const contentRef = useRef(null); // більше не потрібен для скролу, можна прибрати
 
   const [book, setBook] = useState(null);
   const [content, setContent] = useState("");
@@ -19,8 +18,9 @@ function Reader() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [pages, setPages] = useState([]);
+  const [maxPageReached, setMaxPageReached] = useState(1); // реально прочитано сторінок
 
-  // Допоміжна функція: розбиває текст на сторінки
+  // Розбиття тексту на сторінки (≈ 3200 символів)
   const splitIntoPages = useCallback((text, charsPerPage = 3200) => {
     if (!text) return [""];
     const result = [];
@@ -31,23 +31,19 @@ function Reader() {
         result.push(text.slice(start));
         break;
       }
-      // Шукаємо найближчий пробіл або перенос рядка перед кінцем, щоб не обривати слова
       let splitPos = end;
       while (splitPos > start && text[splitPos] !== ' ' && text[splitPos] !== '\n') {
         splitPos--;
       }
-      if (splitPos === start) {
-        // Не знайшли пробілу, обрізаємо по жорсткій межі
-        splitPos = end;
-      }
+      if (splitPos === start) splitPos = end;
       result.push(text.slice(start, splitPos));
       start = splitPos;
-      // Пропускаємо пробіл/перенос, якщо він є
       if (text[start] === ' ' || text[start] === '\n') start++;
     }
     return result;
   }, []);
 
+  // Завантаження книги та контенту
   useEffect(() => {
     async function loadBookAndContent() {
       if (!user) {
@@ -61,14 +57,21 @@ function Reader() {
         const contentData = await apiFetch(`/books/${id}/content`);
         const fullText = contentData.content;
         setContent(fullText);
-        // Розбиваємо на сторінки
+
         const pgs = splitIntoPages(fullText);
         setPages(pgs);
         setTotalPages(pgs.length);
-        // Відновлюємо збережену сторінку
-        const savedPage = localStorage.getItem(`reading_progress_page_${id}`);
-        const initialPage = savedPage ? parseInt(savedPage, 10) : 1;
-        setCurrentPage(Math.min(initialPage, pgs.length));
+
+        // Відновлення збереженої позиції
+        const savedMaxPage = parseInt(localStorage.getItem(`reading_max_page_${id}`), 10);
+        const savedCurrentPage = parseInt(localStorage.getItem(`reading_current_page_${id}`), 10);
+        const initialMax = savedMaxPage > 0 ? savedMaxPage : 1;
+        const initialCurrent = savedCurrentPage > 0 && savedCurrentPage <= pgs.length ? savedCurrentPage : 1;
+        setMaxPageReached(initialMax);
+        setCurrentPage(initialCurrent);
+
+        // Зберігаємо загальну кількість сторінок для BookPage
+        localStorage.setItem(`reading_total_pages_${id}`, pgs.length.toString());
       } catch (err) {
         console.error(err);
         setError(err.message || "Не вдалося завантажити книгу");
@@ -79,7 +82,7 @@ function Reader() {
     loadBookAndContent();
   }, [id, user, navigate, splitIntoPages]);
 
-  // Завантаження нотаток
+  // Нотатки
   useEffect(() => {
     if (user && id) loadNotes();
   }, [id, user]);
@@ -96,10 +99,13 @@ function Reader() {
   async function addNote(text) {
     if (!text.trim()) return;
     try {
-      // Позиція нотатки – номер поточної сторінки
       const note = await apiFetch("/notes", {
         method: "POST",
-        body: JSON.stringify({ bookId: id, text, location: `Сторінка ${currentPage}` }),
+        body: JSON.stringify({
+          bookId: id,
+          text,
+          location: `Сторінка ${currentPage} з ${totalPages}`,
+        }),
       });
       setNotes((prev) => [note, ...prev]);
     } catch (error) {
@@ -117,47 +123,52 @@ function Reader() {
     }
   }
 
-  // Збереження прогресу (відсоток на основі поточної сторінки)
-  const saveProgress = useCallback(async (page) => {
+  // Збереження прогресу: відправляємо максимальну досягнуту сторінку
+  const saveProgress = useCallback(async (newMaxPage) => {
     if (!user || !book || !totalPages) return;
-    const percent = Math.round((page / totalPages) * 100);
     try {
       await apiFetch("/progress", {
         method: "POST",
-        body: JSON.stringify({ bookId: id, pagesRead: percent, totalMinutes: 0 }),
+        body: JSON.stringify({
+          bookId: id,
+          pagesRead: newMaxPage, // реальна кількість прочитаних сторінок
+          totalMinutes: 0,
+        }),
       });
-      // Зберігаємо номер сторінки в localStorage для відновлення
-      localStorage.setItem(`reading_progress_page_${id}`, page.toString());
+      // Зберігаємо в localStorage для відновлення
+      localStorage.setItem(`reading_max_page_${id}`, newMaxPage.toString());
+      localStorage.setItem(`reading_current_page_${id}`, currentPage.toString());
+      localStorage.setItem(`reading_total_pages_${id}`, totalPages.toString());
     } catch (err) {
       console.error("Помилка збереження прогресу", err);
     }
-  }, [user, book, id, totalPages]);
+  }, [user, book, id, totalPages, currentPage]);
 
-  // Збереження при зміні сторінки
-  useEffect(() => {
-    if (currentPage >= 1 && totalPages > 0) {
-      saveProgress(currentPage);
-    }
-  }, [currentPage, totalPages, saveProgress]);
-
-  // Навігація по сторінках
-  const goToPage = (page) => {
+  // Навігація
+  const goToPage = useCallback((page) => {
     const newPage = Math.min(Math.max(page, 1), totalPages);
     setCurrentPage(newPage);
-  };
+
+    // Оновлюємо maxPageReached, якщо перейшли далі
+    if (newPage > maxPageReached) {
+      const newMax = newPage;
+      setMaxPageReached(newMax);
+      saveProgress(newMax);
+    } else {
+      // Зберігаємо поточну позицію, але не змінюємо max
+      localStorage.setItem(`reading_current_page_${id}`, newPage.toString());
+    }
+  }, [totalPages, maxPageReached, saveProgress, id]);
 
   // Клавіатурна навігація
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "ArrowLeft") {
-        goToPage(currentPage - 1);
-      } else if (e.key === "ArrowRight") {
-        goToPage(currentPage + 1);
-      }
+      if (e.key === "ArrowLeft") goToPage(currentPage - 1);
+      else if (e.key === "ArrowRight") goToPage(currentPage + 1);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentPage, totalPages]);
+  }, [currentPage, goToPage]);
 
   if (loading) return <div className="reader-container">Завантаження книги...</div>;
   if (error) return <div className="reader-container error">{error}</div>;
@@ -170,8 +181,11 @@ function Reader() {
       <div className="reader-page">
         <div className="reader-toolbar">
           <div className="reader-actions">
-            <button className="btn btn-secondary" onClick={() => navigate(`/book/${id}`)}>← Назад до книги</button>
+            <button className="btn btn-secondary" onClick={() => navigate(`/book/${id}`)}>
+              ← Назад до книги
+            </button>
           </div>
+
           <div className="page-navigation">
             <button
                 className="btn btn-outline"
@@ -181,8 +195,8 @@ function Reader() {
               ← Попередня
             </button>
             <span className="page-indicator">
-              Сторінка {currentPage} з {totalPages}
-            </span>
+            Сторінка {currentPage} з {totalPages}
+          </span>
             <button
                 className="btn btn-outline"
                 onClick={() => goToPage(currentPage + 1)}
@@ -191,8 +205,12 @@ function Reader() {
               Наступна →
             </button>
           </div>
-          <p className="muted">Прогрес: {Math.round((currentPage / totalPages) * 100)}%</p>
+
+          <p className="muted">
+            Прочитано: {maxPageReached} / {totalPages} сторінок ({Math.round((maxPageReached / totalPages) * 100)}%)
+          </p>
         </div>
+
         <div className="reader-layout">
           <div
               className="reader-viewer-text"
@@ -207,7 +225,7 @@ function Reader() {
                 lineHeight: "1.7",
                 borderRadius: "12px",
                 whiteSpace: "pre-wrap",
-                wordBreak: "break-word"
+                wordBreak: "break-word",
               }}
           >
             {currentText}

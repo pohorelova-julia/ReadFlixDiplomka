@@ -36,8 +36,22 @@ function Library() {
   async function loadBooks() {
     try {
       const data = await apiFetch("/library");
+      // Для кожної книги перевіряємо, чи є в localStorage реальна кількість сторінок
+      const booksWithPages = data.map((book) => {
+        const bookId = book.googleBooksId || book.id;
+        // Якщо в book.pages = 0, шукаємо в localStorage
+        if (!book.pages || book.pages === 0) {
+          const storedPages = localStorage.getItem(`reading_total_pages_${bookId}`);
+          if (storedPages) {
+            return { ...book, pages: parseInt(storedPages, 10) };
+          }
+        }
+        return book;
+      });
+
+      // Завантажуємо прогрес для кожної книги
       const booksWithProgress = await Promise.all(
-          data.map(async (book) => {
+          booksWithPages.map(async (book) => {
             const bookId = book.googleBooksId || book.id;
             try {
               const progress = await apiFetch(`/progress/${bookId}`);
@@ -75,13 +89,10 @@ function Library() {
     }
   }
 
-  // Оновлена функція читання – використовуємо navigate замість window.open
   function handleReadBook(book) {
     if (book.googleBooksId) {
-      // Книга з Gutendex – текстовий рідер
       navigate(`/reader/${book.googleBooksId}`);
     } else if (book.filePath && book.type === "pdf") {
-      // Завантажений PDF – вбудований PdfReader
       navigate(`/pdf-reader/${book.id}`);
     } else {
       alert("Немає способу прочитати цю книгу");
@@ -137,34 +148,71 @@ function Library() {
   return (
       <div className="page">
         <h1>Моя Бібліотека</h1>
-        <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>Додати книгу</button>
+        <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>
+          Додати книгу
+        </button>
 
         <div className="library-filters" style={{ margin: "20px 0", display: "flex", gap: "10px" }}>
-          <button className={`btn ${filterStatus === 'all' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('all')}>Всі</button>
-          <button className={`btn ${filterStatus === 'in_progress' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('in_progress')}>В процесі</button>
-          <button className={`btn ${filterStatus === 'completed' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('completed')}>Прочитано</button>
-          <button className={`btn ${filterStatus === 'planned' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setFilterStatus('planned')}>В планах</button>
+          <button
+              className={`btn ${filterStatus === "all" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setFilterStatus("all")}
+          >
+            Всі
+          </button>
+          <button
+              className={`btn ${filterStatus === "in_progress" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setFilterStatus("in_progress")}
+          >
+            В процесі
+          </button>
+          <button
+              className={`btn ${filterStatus === "completed" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setFilterStatus("completed")}
+          >
+            Прочитано
+          </button>
+          <button
+              className={`btn ${filterStatus === "planned" ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => setFilterStatus("planned")}
+          >
+            В планах
+          </button>
         </div>
 
         {filteredBooks.length === 0 ? (
             <p style={{ textAlign: "center", marginTop: "2rem" }}>
-              {filterStatus === "all" ? "У вашій бібліотеці ще немає книг." : "Немає книг у цій категорії."}
+              {filterStatus === "all"
+                  ? "У вашій бібліотеці ще немає книг."
+                  : "Немає книг у цій категорії."}
             </p>
         ) : (
             <div className="library-grid">
               {filteredBooks.map((b) => {
                 const percent = getPercent(b);
                 const timeSpent = formatTime(b.totalMinutes || 0);
-                const detailUrl = b.googleBooksId ? `/book/${b.googleBooksId}` : `/library-book/${b.id}`;
+                const detailUrl = b.googleBooksId
+                    ? `/book/${b.googleBooksId}`
+                    : `/library-book/${b.id}`;
+
+                // Показуємо реальну кількість сторінок (оновлену з localStorage або оригінальну)
+                const totalPages = b.pages || 0;
+
                 return (
                     <div key={b.id} className="library-card">
                       {b.cover ? (
                           <Link to={detailUrl}>
-                            <img src={b.cover} className="library-cover" alt={b.title} referrerPolicy="no-referrer" />
+                            <img
+                                src={b.cover}
+                                className="library-cover"
+                                alt={b.title}
+                                referrerPolicy="no-referrer"
+                            />
                           </Link>
                       ) : (
                           <Link to={detailUrl}>
-                            <div className="library-cover-placeholder"><span>📖</span></div>
+                            <div className="library-cover-placeholder">
+                              <span>📖</span>
+                            </div>
                           </Link>
                       )}
 
@@ -183,7 +231,9 @@ function Library() {
                         <option value="planned">В планах</option>
                       </select>
 
-                      <p>{b.pagesRead} / {b.pages} стор.</p>
+                      <p>
+                        {b.pagesRead || 0} / {totalPages > 0 ? totalPages : "?"} стор.
+                      </p>
                       <p>⏱ {timeSpent}</p>
 
                       <div className="progress">
@@ -192,11 +242,24 @@ function Library() {
                       <p className="progress-percent">{percent}% прочитано</p>
 
                       <div className="library-controls">
-                        <button className="btn btn-outline small" onClick={() => openProgressModal(b)}>
+                        <button
+                            className="btn btn-outline small"
+                            onClick={() => openProgressModal(b)}
+                        >
                           Ваш прогрес
                         </button>
-                        <button className="btn btn-danger small" onClick={() => deleteBook(b.id)}>Видалити</button>
-                        <button className="btn btn-primary small" onClick={() => handleReadBook(b)}>Читати</button>
+                        <button
+                            className="btn btn-danger small"
+                            onClick={() => deleteBook(b.id)}
+                        >
+                          Видалити
+                        </button>
+                        <button
+                            className="btn btn-primary small"
+                            onClick={() => handleReadBook(b)}
+                        >
+                          Читати
+                        </button>
                       </div>
                     </div>
                 );
@@ -204,7 +267,9 @@ function Library() {
             </div>
         )}
 
-        {showAddModal && <AddBookModal close={() => setShowAddModal(false)} refresh={loadBooks} />}
+        {showAddModal && (
+            <AddBookModal close={() => setShowAddModal(false)} refresh={loadBooks} />
+        )}
         {showProgressModal && selectedBook && (
             <ProgressModal
                 book={selectedBook}

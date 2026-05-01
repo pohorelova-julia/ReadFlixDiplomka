@@ -1,3 +1,4 @@
+// frontend/src/pages/BookPage.jsx
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiFetch } from "../services/api";
@@ -15,6 +16,14 @@ function BookPage() {
     const [savingProgress, setSavingProgress] = useState(false);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [statsKey, setStatsKey] = useState(0);
+
+    // Визначаємо загальну кількість сторінок: або з книги, або збережену з читалки
+    const totalPages =
+        book?.pageCount ||
+        (() => {
+            const stored = localStorage.getItem(`reading_total_pages_${id}`);
+            return stored ? parseInt(stored, 10) : 0;
+        })();
 
     useEffect(() => {
         const token = localStorage.getItem("token");
@@ -65,7 +74,7 @@ function BookPage() {
                 body: JSON.stringify({
                     title: book.title,
                     author: book.authors?.[0] || "Невідомий автор",
-                    pages: book.pageCount || 0,
+                    pages: totalPages, // передаємо реальну кількість сторінок
                     cover: book.cover,
                     googleBooksId: book.id,
                     type: "online",
@@ -89,14 +98,13 @@ function BookPage() {
     }
 
     async function startReading() {
-        // Для Gutendex книг – додаємо в бібліотеку, якщо ще ні, і відкриваємо текстовий рідер
         try {
             await apiFetch("/library", {
                 method: "POST",
                 body: JSON.stringify({
                     title: book.title,
                     author: book.authors?.[0] || "Unknown",
-                    pages: book.pageCount || 0,
+                    pages: totalPages,
                     cover: book.cover,
                     googleBooksId: book.id,
                     type: "online",
@@ -121,7 +129,7 @@ function BookPage() {
         let newMinutes = parseInt(minutesInput, 10);
         if (isNaN(newPages)) newPages = 0;
         if (isNaN(newMinutes)) newMinutes = 0;
-        if (book.pageCount && newPages > book.pageCount) newPages = book.pageCount;
+        if (totalPages > 0 && newPages > totalPages) newPages = totalPages;
         if (newPages < 0) newPages = 0;
         if (newMinutes < 0) newMinutes = 0;
 
@@ -153,8 +161,8 @@ function BookPage() {
         return `${hours} год ${mins} хв`;
     }
 
-    const percentComplete = book?.pageCount
-        ? Math.min(100, Math.round((progress.pagesRead / book.pageCount) * 100))
+    const percentComplete = totalPages > 0
+        ? Math.min(100, Math.round((progress.pagesRead / totalPages) * 100))
         : 0;
 
     if (!book) {
@@ -174,7 +182,7 @@ function BookPage() {
                     <p className="book-authors">{book.authors?.join(", ")}</p>
                     <div className="book-tags">
                         <span>{book.language?.toUpperCase() || "—"}</span>
-                        <span>{book.pageCount || 0} стор.</span>
+                        <span>{totalPages || 0} стор.</span>
                     </div>
                     <div className="book-description">
                         <p>{book.description}</p>
@@ -189,7 +197,9 @@ function BookPage() {
                                 <div className="stats-grid">
                                     <div className="stat-card">
                                         <span className="stat-label">Прочитано сторінок</span>
-                                        <span className="stat-value">{progress.pagesRead} / {book.pageCount || "?"}</span>
+                                        <span className="stat-value">
+                                            {progress.pagesRead} / {totalPages > 0 ? totalPages : "?"}
+                                        </span>
                                     </div>
                                     <div className="stat-card">
                                         <span className="stat-label">Відсоток</span>
@@ -204,11 +214,22 @@ function BookPage() {
                                 <div className="progress-form">
                                     <label>
                                         Прочитано сторінок:
-                                        <input type="number" min="0" max={book.pageCount || undefined} value={pagesInput} onChange={(e) => setPagesInput(e.target.value)} />
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max={totalPages || undefined}
+                                            value={pagesInput}
+                                            onChange={(e) => setPagesInput(e.target.value)}
+                                        />
                                     </label>
                                     <label>
                                         Витрачено часу (хвилини):
-                                        <input type="number" min="0" value={minutesInput} onChange={(e) => setMinutesInput(e.target.value)} />
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            value={minutesInput}
+                                            onChange={(e) => setMinutesInput(e.target.value)}
+                                        />
                                     </label>
                                     <button className="btn btn-primary" onClick={saveProgress} disabled={savingProgress}>
                                         {savingProgress ? "Збереження..." : "Оновити прогрес"}
@@ -219,7 +240,9 @@ function BookPage() {
                     </div>
 
                     <div className="hero-actions">
-                        <button className="btn btn-primary" onClick={startReading}>Читати онлайн</button>
+                        <button className="btn btn-primary" onClick={startReading}>
+                            Читати онлайн
+                        </button>
                         <button className="btn btn-secondary" onClick={addToLibrary} disabled={adding}>
                             {adding ? "Додається..." : "Додати до бібліотеки"}
                         </button>
