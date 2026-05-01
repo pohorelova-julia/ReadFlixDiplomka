@@ -1,0 +1,257 @@
+/* ===== Адмін-панель ===== */
+.admin-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    color: #e0e0e0;
+}
+
+.admin-title {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: #fff;
+}
+
+/* Статистика */
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card-admin {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: background 0.2s;
+}
+.stat-card-admin:hover {
+    background: #222;
+}
+
+.stat-card-admin .stat-icon {
+    font-size: 2rem;
+    width: 48px;
+    text-align: center;
+}
+
+.stat-card-admin .stat-label {
+    font-size: 0.8rem;
+    color: #888;
+    margin-bottom: 4px;
+}
+
+.stat-card-admin .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #e50914;
+}
+
+/* Вкладки */
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 0.5rem;
+}
+
+.admin-tab {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    padding: 0.75rem 1.2rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    transition: color 0.2s, background 0.2s;
+    position: relative;
+}
+.admin-tab:hover {
+    color: #fff;
+    background: #1a1a1a;
+}
+.admin-tab.active {
+    color: #e50914;
+    background: #1e1e1e;
+    font-weight: 600;
+}
+.admin-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 10%;
+    width: 80%;
+    height: 3px;
+    background: #e50914;
+    border-radius: 3px 3px 0 0;
+}
+
+.refresh-btn {
+    margin-left: auto;
+}
+
+/* Контент */
+.admin-content {
+    background: #0f0f0f;
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid #222;
+    min-height: 400px;
+}
+
+.admin-content h2 {
+    margin-top: 0;
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+    color: #fff;
+}
+
+/* Таблиці */
+.admin-table-wrapper {
+    overflow-x: auto;
+    border-radius: 10px;
+    background: #141414;
+    border: 1px solid #2a2a2a;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.admin-table th {
+    background: #1a1a1a;
+    font-weight: 600;
+    color: #ddd;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+}
+
+.admin-table tr:hover td {
+    background: #1c1c1c;
+}
+
+.admin-table td {
+    color: #ccc;
+}
+
+.role-select {
+    background: #1f1f1f;
+    border: 1px solid #3a3a3a;
+    color: #e0e0e0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.actions-cell {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-icon-admin {
+    background: transparent;
+    border: 1px solid #444;
+    color: #ccc;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    font-size: 1rem;
+}
+.btn-icon-admin:hover {
+    background: #2a2a2a;
+    color: white;
+}
+.btn-icon-admin.danger {
+    color: #e05a5a;
+}
+.btn-icon-admin.danger:hover {
+    background: rgba(224,90,90,0.15);
+}
+.btn-icon-admin.warning {
+    color: #f0ad4e;
+}
+
+.block-inline {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.block-inline select,
+.block-inline input {
+    background: #1f1f1f;
+    border: 1px solid #3a3a3a;
+    color: #e0e0e0;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+/* Список коментарів */
+.admin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Адаптація */
+@media (max-width: 768px) {
+    .admin-page {
+        padding: 1rem;
+    }
+    .admin-tabs {
+        justify-content: center;
+    }
+    .admin-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ===== Кастомний скролбар для адмін-панелі ===== */
+.admin-page *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.admin-page *::-webkit-scrollbar-track {
+    background: #1a1a1a;
+    border-radius: 4px;
+}
+
+.admin-page *::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.admin-page *::-webkit-scrollbar-thumb:hover {
+    background: #666;
+}
+
+.admin-page *::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Firefox */
+.admin-page * {
+    scrollbar-width: thin;
+    scrollbar-color: #444 #1a1a1a;
+}

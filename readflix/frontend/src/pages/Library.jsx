@@ -36,10 +36,8 @@ function Library() {
   async function loadBooks() {
     try {
       const data = await apiFetch("/library");
-      // Для кожної книги перевіряємо, чи є в localStorage реальна кількість сторінок
       const booksWithPages = data.map((book) => {
         const bookId = book.googleBooksId || book.id;
-        // Якщо в book.pages = 0, шукаємо в localStorage
         if (!book.pages || book.pages === 0) {
           const storedPages = localStorage.getItem(`reading_total_pages_${bookId}`);
           if (storedPages) {
@@ -49,7 +47,6 @@ function Library() {
         return book;
       });
 
-      // Завантажуємо прогрес для кожної книги
       const booksWithProgress = await Promise.all(
           booksWithPages.map(async (book) => {
             const bookId = book.googleBooksId || book.id;
@@ -194,7 +191,6 @@ function Library() {
                     ? `/book/${b.googleBooksId}`
                     : `/library-book/${b.id}`;
 
-                // Показуємо реальну кількість сторінок (оновлену з localStorage або оригінальну)
                 const totalPages = b.pages || 0;
 
                 return (
@@ -222,9 +218,9 @@ function Library() {
                       <p>{b.author}</p>
 
                       <select
+                          className="library-status-select"
                           value={b.status || "in_progress"}
                           onChange={(e) => updateBookStatus(b.id, e.target.value)}
-                          style={{ marginBottom: "10px", width: "100%", padding: "5px", borderRadius: "4px" }}
                       >
                         <option value="in_progress">В процесі</option>
                         <option value="completed">Прочитано</option>
