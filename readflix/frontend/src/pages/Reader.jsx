@@ -130,7 +130,9 @@ function Reader() {
 
   if (loading) return <div className="reader-container">Завантаження книги...</div>;
   if (error) return <div className="reader-container error">{error}</div>;
-  if (!book || !content) return <div className="reader-container">Немає тексту для читання.</div>;
+  if (!book) return <div className="reader-container">Книгу не знайдено.</div>;
+  // Виправлення 4: повідомлення при відсутності тексту
+  if (!content) return <div className="reader-container">Ця книга не має тексту для онлайн‑читання. Спробуйте інше видання.</div>;
 
   return (
       <div className="reader-page">

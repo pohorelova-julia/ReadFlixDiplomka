@@ -30,7 +30,17 @@
       ]
     }
   ],
-  "notes": [],
+  "notes": [
+    {
+      "id": "1777648885500",
+      "userId": "1775214544577",
+      "bookId": "84",
+      "text": "гпшрпшплоло",
+      "location": "0%",
+      "selectedText": "",
+      "createdAt": "2026-05-01T15:21:25.500Z"
+    }
+  ],
   "progress": [
     {
       "id": "1775480817366",
@@ -602,6 +612,32 @@
       "googleBooksId": "1342",
       "status": "in_progress",
       "createdAt": "2026-04-21T09:20:00.322Z"
+    },
+    {
+      "id": "1777648809515",
+      "userId": "1775214544577",
+      "title": "Frankenstein; or, the modern prometheus",
+      "author": "Shelley, Mary Wollstonecraft",
+      "pages": 0,
+      "type": "online",
+      "progress": 0,
+      "cover": "https://www.gutenberg.org/cache/epub/84/pg84.cover.medium.jpg",
+      "googleBooksId": "84",
+      "status": "in_progress",
+      "createdAt": "2026-05-01T15:20:09.515Z"
+    },
+    {
+      "id": "1777648940063",
+      "userId": "1776332324713",
+      "title": "Moby Dick; Or, The Whale",
+      "author": "Melville, Herman",
+      "pages": 0,
+      "type": "online",
+      "progress": 0,
+      "cover": "https://www.gutenberg.org/cache/epub/2701/pg2701.cover.medium.jpg",
+      "googleBooksId": "2701",
+      "status": "in_progress",
+      "createdAt": "2026-05-01T15:22:20.064Z"
     }
   ],
   "reminders": [

@@ -8,9 +8,10 @@ function BookCard({ book, onAdd }) {
     const [isHovered, setIsHovered] = useState(false);
     const [isAdding, setIsAdding] = useState(false);
 
-    const coverUrl = imageError
+    // Виправлення 3: використовуємо book.cover з чітким fallback
+    const coverUrl = imageError || !book.cover
         ? "https://via.placeholder.com/200x300?text=No+Cover"
-        : (book.cover || book.image || "https://via.placeholder.com/200x300?text=No+Cover");
+        : book.cover;
 
     const handleAddToLibrary = async (e) => {
         e.preventDefault();

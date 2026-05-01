@@ -16,7 +16,8 @@ function transformGutendexBook(book) {
     title: book.title,
     authors: book.authors?.map(a => a.name) || ["Невідомий автор"],
     description: book.subjects?.slice(0, 3).join(", ") || "Опис відсутній",
-    cover: `https://www.gutenberg.org/cache/epub/${book.id}/pg${book.id}.cover.medium.jpg`,
+    // Виправлення 1: спочатку перевіряємо image/jpeg, потім fallback
+    cover: book.formats?.["image/jpeg"] || `https://www.gutenberg.org/cache/epub/${book.id}/pg${book.id}.cover.medium.jpg`,
     pageCount: 0,
     language: book.languages?.[0] || "en",
     downloadLink: book.formats?.["text/plain"] || null,
@@ -103,9 +104,12 @@ router.get("/:id/content", async (req, res) => {
     const metaUrl = `https://gutendex.com/books/${id}`;
     const metaRes = await fetch(metaUrl);
     const book = await metaRes.json();
-    const txtUrl = book.formats?.["text/plain"];
+    // Виправлення 2: шукаємо обидва можливі ключі для plain text
+    const txtUrl = book.formats?.["text/plain"] || book.formats?.["text/plain; charset=utf-8"];
     if (!txtUrl) {
-      return res.status(404).json({ message: "Текст цієї книги не доступний для читання онлайн" });
+      return res.status(404).json({
+        message: "Текст цієї книги не доступний для читання онлайн. Спробуйте EPUB або PDF.",
+      });
     }
     const textRes = await fetch(txtUrl);
     const text = await textRes.text();
