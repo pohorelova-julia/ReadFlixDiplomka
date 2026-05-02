@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const fs = require("fs");
 const path = require("path");
 const authMiddleware = require("../middleware/authMiddleware");
+const passport = require("passport");   // імпортуємо нагорі
 
 const router = express.Router();
 const dbPath = path.join(__dirname, "../data/db.json");
@@ -46,7 +47,7 @@ router.post("/register", async (req, res) => {
     avatar: null,
     role: "user",
     blockedUntil: null,
-    warnings: []            // <-- масив попереджень
+    warnings: []
   };
 
   db.users.push(user);
@@ -140,4 +141,25 @@ router.get("/me", authMiddleware, (req, res) => {
   });
 });
 
-module.exports = router;
+// ========== Google OAuth ==========
+// Запуск Google OAuth2
+router.get('/google',
+    passport.authenticate('google', { scope: ['profile', 'email'] })
+);
+
+// Callback після дозволу
+router.get('/google/callback',
+    passport.authenticate('google', { session: false, failureRedirect: '/login' }),
+    (req, res) => {
+      const user = req.user;
+      const token = jwt.sign(
+          { id: user.id, email: user.email, name: user.name, role: user.role, blockedUntil: user.blockedUntil },
+          process.env.JWT_SECRET,
+          { expiresIn: '7d' }
+      );
+      const redirectUrl = `http://localhost:5173/oauth-success?token=${token}&user=${encodeURIComponent(JSON.stringify(user))}`;
+      res.redirect(redirectUrl);
+    }
+);
+
+module.exports = router;   // <-- тепер це в самому кінці

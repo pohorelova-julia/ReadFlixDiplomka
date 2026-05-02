@@ -25,6 +25,9 @@ function Register() {
       setError(err.message);
     }
   }
+  const handleGoogleLogin = () => {
+    window.location.href = 'http://localhost:5000/api/auth/google';
+  };
 
   return (
     <div className="auth-page">
@@ -61,6 +64,9 @@ function Register() {
         <p className="muted">
           Уже є акаунт? <Link to="/login">Увійти</Link>
         </p>
+        <button onClick={handleGoogleLogin} className="google-login-btn">
+          Увійти через Google
+        </button>
       </form>
     </div>
   );

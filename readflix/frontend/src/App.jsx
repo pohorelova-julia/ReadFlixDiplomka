@@ -12,6 +12,7 @@ import Library from "./pages/Library";
 import Admin from "./pages/Admin";
 import UserProfile from "./pages/UserProfile";
 import Friends from "./pages/Friends";
+import OAuthSuccess from "./pages/OAuthSuccess";
 
 function App() {
     return (
@@ -30,6 +31,7 @@ function App() {
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/user/:userId" element={<UserProfile />} />
                 <Route path="/friends" element={<Friends />} />
+                <Route path="/oauth-success" element={<OAuthSuccess />} />
             </Routes>
         </BrowserRouter>
     );

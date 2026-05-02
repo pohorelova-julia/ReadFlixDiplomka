@@ -24,6 +24,11 @@ function Login() {
       setError(err.message);
     }
   }
+  const handleGoogleLogin = () => {
+    window.location.href = 'http://localhost:5000/api/auth/google';
+  };
+
+
 
   return (
     <div className="auth-page">
@@ -53,9 +58,25 @@ function Login() {
         <p className="muted">
           Немає акаунта? <Link to="/register">Створи його</Link>
         </p>
+
+        <button
+            onClick={() => window.location.href = 'http://localhost:5000/api/auth/google'}
+            style={{
+              background: '#4285F4',
+              color: 'white',
+              border: 'none',
+              padding: '10px 20px',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontWeight: 500
+            }}
+        >
+          Увійти через Google
+        </button>
       </form>
     </div>
   );
 }
+
 
 export default Login;
