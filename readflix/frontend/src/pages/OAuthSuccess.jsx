@@ -16,9 +16,9 @@ function OAuthSuccess() {
             localStorage.setItem('token', token);
             localStorage.setItem('user', JSON.stringify(user));
             login({ token, user });
-            navigate('/profile'); // або головна
+            navigate('/'); // на головну /
         } else {
-            navigate('/login?error=auth_failed');
+            navigate('/'); // на головну /
         }
     }, [navigate, login]);
 
