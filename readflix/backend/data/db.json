@@ -58,6 +58,20 @@
       "warnings": [],
       "authProvider": "google",
       "googleId": "116073647984754769494"
+    },
+    {
+      "id": "1778935678908",
+      "name": "Arkada",
+      "email": "arkadaalina@gmail.com",
+      "password": "$2a$10$w4NKuhCu/r4fqgib20vDLuX9tLjzvWHTtIoDPrmb7EE.3lblDPEv.",
+      "createdAt": "2026-05-16T12:47:58.908Z",
+      "isProfilePublic": true,
+      "avatar": null,
+      "role": "user",
+      "blockedUntil": null,
+      "warnings": [],
+      "googleId": "115371407859745370251",
+      "authProvider": "google"
     }
   ],
   "notes": [
