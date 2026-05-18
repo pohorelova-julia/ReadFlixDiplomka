@@ -118,7 +118,7 @@ function AddBookModal({ close, refresh }) {
                     </label>
 
                     <label>
-                        PDF/EPUB файл *
+                        PDF файл *
                         <input type="file" accept="application/pdf" onChange={handleFileChange} required />
                     </label>
 

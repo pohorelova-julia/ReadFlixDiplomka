@@ -6,9 +6,9 @@ function HeroBanner({ isAuthenticated }) {
       <section className="hero">
         <div className="hero-content">
           <p className="hero-label">READFLIX ORIGINAL</p>
-          <h1>Читай онлайн. EPUB + PDF. Веди свій прогрес.</h1>
+          <h1>Читай онлайн + PDF. Веди свій прогрес.</h1>
           <p className="hero-text">
-            Netflix-style бібліотека книг, нотатки, графік читання, досягнення,
+            Бібліотека книг, нотатки, графік читання, досягнення,
             власна бібліотека і онлайн-reader в одному місці.
           </p>
 

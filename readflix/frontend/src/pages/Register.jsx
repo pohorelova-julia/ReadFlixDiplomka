@@ -25,50 +25,57 @@ function Register() {
       setError(err.message);
     }
   }
+
   const handleGoogleLogin = () => {
     window.location.href = 'http://localhost:5000/api/auth/google';
   };
 
   return (
-    <div className="auth-page">
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <h1>Реєстрація</h1>
+      <div className="auth-page">
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <h1>Реєстрація</h1>
 
-        {error && <div className="error-box">{error}</div>}
+          {error && <div className="error-box">{error}</div>}
 
-        <input
-          type="text"
-          placeholder="Ім'я"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
+          <input
+              type="text"
+              placeholder="Ім'я"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-        />
+          <input
+              type="email"
+              placeholder="Email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
 
-        <input
-          type="password"
-          placeholder="Пароль"
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-        />
+          <input
+              type="password"
+              placeholder="Пароль"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
 
-        <button className="btn btn-primary" type="submit">
-          Створити акаунт
-        </button>
+          <button className="btn btn-primary" type="submit">
+            Створити акаунт
+          </button>
 
-        <p className="muted">
-          Уже є акаунт? <Link to="/login">Увійти</Link>
-        </p>
-        <button onClick={handleGoogleLogin} className="google-login-btn">
-          Увійти через Google
-        </button>
-      </form>
-    </div>
+          <p className="muted">
+            Уже є акаунт? <Link to="/login">Увійти</Link>
+          </p>
+
+          <button
+              type="button"
+              onClick={handleGoogleLogin}
+              className="btn btn-google"
+          >
+            <span className="google-icon">G</span>
+            Увійти через Google
+          </button>
+        </form>
+      </div>
   );
 }
 

@@ -8,7 +8,9 @@
       "createdAt": "2026-03-03T11:09:04.577Z",
       "isProfilePublic": true,
       "avatar": "/uploads/avatars/avatar-1776346126245-977062543.png",
-      "role": "admin"
+      "role": "admin",
+      "googleId": "109469459787017941447",
+      "authProvider": "google"
     },
     {
       "id": "1776332324713",
@@ -523,7 +525,17 @@
       "time": "12:16",
       "label": "Щоденне читання",
       "createdAt": "2026-04-16T09:15:22.766Z",
-      "lastSent": "2026-04-16T09:16:01.590Z"
+      "lastSent": "2026-05-18T09:16:02.245Z"
+    },
+    {
+      "id": "1779095776494",
+      "userId": "1775214544577",
+      "userEmail": "yuliia.i.pohorelova@ukd.edu.ua",
+      "userName": "Julia",
+      "time": "12:17",
+      "label": "Щоденне читання",
+      "createdAt": "2026-05-18T09:16:16.494Z",
+      "lastSent": "2026-05-18T09:17:01.880Z"
     }
   ],
   "uploads": [
@@ -639,6 +651,15 @@
       "text": "Ти лох\nпвпва",
       "parentId": "1776332398724",
       "createdAt": "2026-04-16T11:34:25.145Z",
+      "updatedAt": null
+    },
+    {
+      "id": "1779095722078",
+      "bookId": "19476",
+      "userId": "1775214544577",
+      "text": "|| fnjfngjr||",
+      "parentId": null,
+      "createdAt": "2026-05-18T09:15:22.078Z",
       "updatedAt": null
     }
   ],
